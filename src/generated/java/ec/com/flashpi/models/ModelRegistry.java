@@ -155,6 +155,8 @@ final class ModelRegistry {
     TYPES.put(ProblemDetails.class, () -> Types.model(() -> ProblemDetails.TYPE));
     TYPES.put(RotateWebhookEndpointSecret.class, () -> Types.model(() -> RotateWebhookEndpointSecret.TYPE));
     TYPES.put(SendDocumentEmail.class, () -> Types.model(() -> SendDocumentEmail.TYPE));
+    TYPES.put(SriEnvironmentStatus.class, () -> Types.model(() -> SriEnvironmentStatus.TYPE));
+    TYPES.put(SriStatus.class, () -> Types.model(() -> SriStatus.TYPE));
     TYPES.put(Status.class, () -> Types.model(() -> Status.TYPE));
     TYPES.put(SupportingDocument.class, () -> Types.model(() -> SupportingDocument.TYPE));
     TYPES.put(SupportingDocumentTax.class, () -> Types.model(() -> SupportingDocumentTax.TYPE));
