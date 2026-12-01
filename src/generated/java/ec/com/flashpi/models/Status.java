@@ -8,8 +8,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import java.util.Map;
 
 /**
- * Public status of the Flashpi API. Components and SRI notices are on the status page,
- * https://flashpi.com.ec/status. Build one with {@link #builder()}.
+ * Public status of the Flashpi API and of the SRI. The status page, https://flashpi.com.ec/status,
+ * also shows the console, the docs and the notices. Build one with {@link #builder()}.
  */
 @JsonSerialize(using = ModelSerializer.class)
 @JsonDeserialize(using = ModelDeserializer.class)
@@ -20,7 +20,8 @@ public final class Status extends FlashpiModel {
       new ModelType(
           Status.class,
           Status::new,
-          Types.member("status", Types.STRING, false));
+          Types.member("status", Types.STRING, false),
+          Types.member("sri", Types.model(() -> SriStatus.TYPE), false));
 
   private Status(Map<String, Object> members, Map<String, Object> additionalProperties) {
     super(members, additionalProperties);
@@ -44,13 +45,22 @@ public final class Status extends FlashpiModel {
   }
 
   /**
-   * Overall status of Flashpi. Required. A value this version of the SDK does not know reads as
-   * UNKNOWN.
+   * Overall status of Flashpi: {@code operational} whenever the API answers. Required. A value this
+   * version of the SDK does not know reads as UNKNOWN.
    *
    * @return the member, or null when it is null or not set
    */
   public StatusStatus getStatus() {
     return StatusStatus.fromValue((String) get("status"));
+  }
+
+  /**
+   * Availability of the SRI's web services per environment. Required.
+   *
+   * @return the member, or null when it is null or not set
+   */
+  public SriStatus getSri() {
+    return (SriStatus) get("sri");
   }
 
   /** Builds a {@link Status}. Members left unset are not sent. */
@@ -60,13 +70,23 @@ public final class Status extends FlashpiModel {
     }
 
     /**
-     * Overall status of Flashpi. Null sends null.
+     * Overall status of Flashpi: {@code operational} whenever the API answers. Null sends null.
      *
      * @param status the value
      * @return this builder
      */
     public Builder status(StatusStatus status) {
       return set("status", Types.wireValue(status == null ? null : status.value(), status));
+    }
+
+    /**
+     * Availability of the SRI's web services per environment. Null sends null.
+     *
+     * @param sri the value
+     * @return this builder
+     */
+    public Builder sri(SriStatus sri) {
+      return set("sri", sri);
     }
   }
 }
