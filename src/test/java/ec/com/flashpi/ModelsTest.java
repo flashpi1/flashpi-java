@@ -30,8 +30,14 @@ import ec.com.flashpi.models.Event;
 import ec.com.flashpi.models.EventThin;
 import ec.com.flashpi.models.FieldErrorCode;
 import ec.com.flashpi.models.FlashpiModel;
+import ec.com.flashpi.models.IssuerOnboarding;
+import ec.com.flashpi.models.IssuerOnboardingHolder;
 import ec.com.flashpi.models.IssuerOnboardingSriProfileRimpeRegime;
 import ec.com.flashpi.models.IssuerTaxProfilePatch;
+import ec.com.flashpi.models.SriEnvironmentStatus;
+import ec.com.flashpi.models.SriEnvironmentStatusStatus;
+import ec.com.flashpi.models.Status;
+import ec.com.flashpi.models.StatusStatus;
 import ec.com.flashpi.models.UpdateIssuer;
 import ec.com.flashpi.models.UpdateWebhookEndpoint;
 import ec.com.flashpi.models.WebhookEndpointSecret;
@@ -323,6 +329,17 @@ class ModelsTest {
     assertEquals(
         IssuerOnboardingSriProfileRimpeRegime.UNKNOWN,
         IssuerOnboardingSriProfileRimpeRegime.fromValue("other"));
+    assertEquals(
+        SriEnvironmentStatusStatus.OPERATIONAL,
+        SriEnvironmentStatusStatus.fromValue("operational"));
+    assertEquals(
+        SriEnvironmentStatusStatus.DEGRADED, SriEnvironmentStatusStatus.fromValue("degraded"));
+    assertEquals(SriEnvironmentStatusStatus.OUTAGE, SriEnvironmentStatusStatus.fromValue("outage"));
+    assertEquals(
+        SriEnvironmentStatusStatus.UNKNOWN, SriEnvironmentStatusStatus.fromValue("unknown"));
+    assertEquals("unknown", SriEnvironmentStatusStatus.UNKNOWN.value());
+    assertEquals(
+        SriEnvironmentStatusStatus.UNKNOWN, SriEnvironmentStatusStatus.fromValue("maintenance"));
   }
 
   @Test
@@ -373,6 +390,86 @@ class ModelsTest {
     assertTrue(read.getAdditionalProperties().isEmpty());
     assertEquals(MAPPER.readTree(certificate), MAPPER.valueToTree(read));
     assertEquals(List.of(), MAPPER.readValue("{\"warnings\":[]}", Certificate.class).getWarnings());
+  }
+
+  @Test
+  void readsTheCompanyAndJobTitleOfAnOnboardingsHolder() throws Exception {
+    String onboarding =
+        "{\"id\":\"onb\",\"status\":\"ready\",\"certificate\":{\"serialNumber\":\"4f2a9c01\","
+            + "\"holder\":{\"commonName\":\"MARIA JOSE PEREZ LOPEZ\","
+            + "\"organization\":\"SECURITY DATA SEGURIDAD EN DATOS Y FIRMA DIGITAL S.A.\","
+            + "\"companyName\":\"SUPERMERCADOS LA PRADERA S.A.\","
+            + "\"jobTitle\":\"REPRESENTANTE LEGAL\"}}}";
+    FakeHttpClient http = new FakeHttpClient().then(Answer.json(200, onboarding));
+    IssuerOnboarding read = Support.client(http).issuerOnboardings().get("onb");
+    IssuerOnboardingHolder holder = read.getCertificate().getHolder();
+    assertEquals("MARIA JOSE PEREZ LOPEZ", holder.getCommonName());
+    // The subject's raw O, here the CA's own name: companyName is the company.
+    assertEquals("SECURITY DATA SEGURIDAD EN DATOS Y FIRMA DIGITAL S.A.", holder.getOrganization());
+    assertEquals("SUPERMERCADOS LA PRADERA S.A.", holder.getCompanyName());
+    assertEquals("REPRESENTANTE LEGAL", holder.getJobTitle());
+    assertTrue(holder.getAdditionalProperties().isEmpty());
+    assertEquals(MAPPER.readTree(onboarding), MAPPER.valueToTree(read));
+
+    // A natural person's certificate states no company, and may state no job title.
+    IssuerOnboardingHolder person =
+        MAPPER.readValue(
+            "{\"commonName\":\"JUAN PEREZ\",\"organization\":null,\"companyName\":null,"
+                + "\"jobTitle\":null}",
+            IssuerOnboardingHolder.class);
+    assertNull(person.getCompanyName());
+    assertNull(person.getJobTitle());
+    assertTrue(person.has("companyName"));
+    assertTrue(person.getAdditionalProperties().isEmpty());
+    assertEquals(
+        "{\"commonName\":\"C\",\"companyName\":\"ACME S.A.\",\"jobTitle\":\"GERENTE\"}",
+        MAPPER.writeValueAsString(
+            IssuerOnboardingHolder.builder()
+                .commonName("C")
+                .companyName("ACME S.A.")
+                .jobTitle("GERENTE")
+                .build()));
+  }
+
+  @Test
+  void readsTheSriStatusOfEachEnvironment() throws Exception {
+    String status =
+        "{\"status\":\"operational\",\"sri\":{"
+            + "\"test\":{\"status\":\"degraded\",\"since\":\"2026-11-27T19:02:11.000Z\","
+            + "\"checkedAt\":\"2026-11-27T19:30:05.000Z\",\"latencyMs\":3140},"
+            + "\"production\":{\"status\":\"outage\",\"since\":\"2026-11-27T19:25:00.000Z\","
+            + "\"checkedAt\":\"2026-11-27T19:30:05.000Z\",\"latencyMs\":null}}}";
+    FakeHttpClient http = new FakeHttpClient().then(Answer.json(200, status));
+    Status read = Support.client(http).status().get();
+    assertEquals(StatusStatus.OPERATIONAL, read.getStatus());
+    SriEnvironmentStatus test = read.getSri().getTest();
+    assertEquals(SriEnvironmentStatusStatus.DEGRADED, test.getStatus());
+    assertEquals(OffsetDateTime.parse("2026-11-27T19:02:11Z"), test.getSince());
+    assertEquals(OffsetDateTime.parse("2026-11-27T19:30:05Z"), test.getCheckedAt());
+    assertEquals(3140, test.getLatencyMs());
+    SriEnvironmentStatus production = read.getSri().getProduction();
+    assertEquals(SriEnvironmentStatusStatus.OUTAGE, production.getStatus());
+    assertNull(production.getLatencyMs());
+    assertTrue(production.has("latencyMs"));
+    assertTrue(read.getAdditionalProperties().isEmpty());
+    assertTrue(read.getSri().getAdditionalProperties().isEmpty());
+
+    // Before its first check an environment is unknown, with no dates and no latency.
+    SriEnvironmentStatus unchecked =
+        MAPPER.readValue(
+            "{\"status\":\"unknown\",\"since\":null,\"checkedAt\":null,\"latencyMs\":null}",
+            SriEnvironmentStatus.class);
+    assertEquals(SriEnvironmentStatusStatus.UNKNOWN, unchecked.getStatus());
+    assertNull(unchecked.getSince());
+    assertNull(unchecked.getCheckedAt());
+    assertNull(unchecked.getLatencyMs());
+
+    // A status this version does not know reads as UNKNOWN and is sent back as it came.
+    String later =
+        "{\"status\":\"maintenance\",\"since\":null,\"checkedAt\":null,\"latencyMs\":null}";
+    SriEnvironmentStatus newer = MAPPER.readValue(later, SriEnvironmentStatus.class);
+    assertEquals(SriEnvironmentStatusStatus.UNKNOWN, newer.getStatus());
+    assertEquals(later, MAPPER.writeValueAsString(newer));
   }
 
   @Test

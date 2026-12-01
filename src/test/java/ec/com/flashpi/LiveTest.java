@@ -26,6 +26,7 @@ import ec.com.flashpi.models.Event;
 import ec.com.flashpi.models.EventsListParams;
 import ec.com.flashpi.models.IdType;
 import ec.com.flashpi.models.PaymentMethod;
+import ec.com.flashpi.models.Status;
 import ec.com.flashpi.models.StatusStatus;
 import ec.com.flashpi.models.TaxType;
 import java.nio.charset.StandardCharsets;
@@ -139,7 +140,10 @@ class LiveTest {
   @Test
   @Order(1)
   void readsTheApiStatus() {
-    assertEquals(StatusStatus.OPERATIONAL, flashpi.status().get().getStatus());
+    Status status = flashpi.status().get();
+    assertEquals(StatusStatus.OPERATIONAL, status.getStatus());
+    assertNotNull(status.getSri().getTest().getStatus());
+    assertNotNull(status.getSri().getProduction().getStatus());
   }
 
   @Test
