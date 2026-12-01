@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/flashpi1/flashpi-java/compare/v0.2.1...v0.2.2) (2026-12-01)
+
+
+### Bug fixes
+
+* **models:** sync the API contract of 2026-12-01 ([6fb67b6](https://github.com/flashpi1/flashpi-java/commit/6fb67b65f9c54e430c98492209fddf20146c9f3d))
+
 ## [0.2.1](https://github.com/flashpi1/flashpi-java/compare/v0.2.0...v0.2.1) (2026-11-25)
 
 
