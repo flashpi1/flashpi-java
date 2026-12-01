@@ -15,6 +15,7 @@ import ec.com.flashpi.exceptions.ConflictException;
 import ec.com.flashpi.exceptions.FlashpiException;
 import ec.com.flashpi.exceptions.InternalServerException;
 import ec.com.flashpi.exceptions.NotFoundException;
+import ec.com.flashpi.exceptions.PermissionDeniedException;
 import ec.com.flashpi.exceptions.RateLimitException;
 import ec.com.flashpi.exceptions.UnprocessableEntityException;
 import ec.com.flashpi.models.CreateInvoice;
@@ -84,7 +85,7 @@ class RetriesTest {
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {400, 401, 403, 404, 409, 422, 501})
+  @ValueSource(ints = {400, 401, 402, 403, 404, 409, 422, 501})
   void neverRetriesOtherStatuses(int status) {
     FakeHttpClient http = new FakeHttpClient().always(Answer.problem(status, "x"));
     assertThrows(ApiException.class, () -> Support.client(http).status().get());
@@ -96,6 +97,27 @@ class RetriesTest {
     FakeHttpClient http =
         new FakeHttpClient().always(Answer.problem(503, "demo_issuer_unavailable"));
     assertThrows(InternalServerException.class, () -> Support.client(http).invoices().create(BODY));
+    assertEquals(1, http.requests.size());
+  }
+
+  @Test
+  void neverRetriesA402WithoutCredits() {
+    FakeHttpClient http = new FakeHttpClient().always(Answer.problem(402, "insufficient_credits"));
+    ApiException error =
+        assertThrows(ApiException.class, () -> Support.client(http).invoices().create(BODY));
+    assertEquals(ApiException.class, error.getClass());
+    assertEquals(402, error.getStatus());
+    assertEquals("insufficient_credits", error.getCode());
+    assertEquals(1, http.requests.size());
+  }
+
+  @Test
+  void neverRetriesFrozenCredits() {
+    FakeHttpClient http = new FakeHttpClient().always(Answer.problem(403, "credits_frozen"));
+    PermissionDeniedException error =
+        assertThrows(
+            PermissionDeniedException.class, () -> Support.client(http).invoices().create(BODY));
+    assertEquals("credits_frozen", error.getCode());
     assertEquals(1, http.requests.size());
   }
 

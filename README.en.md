@@ -265,18 +265,18 @@ try {
 }
 ```
 
-| Class                          | Status | Examples of `code`                                                                |
-| ------------------------------ | ------ | --------------------------------------------------------------------------------- |
-| `BadRequestException`          | 400    | `malformed_json`, `invalid_idempotency_key`                                       |
-| `AuthenticationException`      | 401    | `authentication_required`, `invalid_api_key`                                      |
-| `PermissionDeniedException`    | 403    | `key_read_only`, `key_scope_mismatch`, `ip_not_allowed`, `live_key_required`      |
-| `NotFoundException`            | 404    | `not_found`                                                                       |
-| `ConflictException`            | 409    | `sequential_already_used`, `ride_not_available`, `webhook_endpoint_limit_reached` |
-| `UnprocessableEntityException` | 422    | `validation_failed`, `total_mismatch`                                             |
-| `RateLimitException`           | 429    | `demo_issuer_quota_exceeded`, `account_email_limit_reached`                       |
-| `InternalServerException`      | 5xx    | `internal_error`, `demo_issuer_unavailable`                                       |
-| `ApiException`                 | others | `payload_too_large` (413), `unsupported_media_type` (415)                         |
-| `ApiConnectionException`       | —      | no answer (network); `ApiTimeoutException` when it timed out                      |
+| Class                          | Status | Examples of `code`                                                                             |
+| ------------------------------ | ------ | ---------------------------------------------------------------------------------------------- |
+| `BadRequestException`          | 400    | `malformed_json`, `invalid_idempotency_key`                                                    |
+| `AuthenticationException`      | 401    | `authentication_required`, `invalid_api_key`                                                   |
+| `PermissionDeniedException`    | 403    | `key_read_only`, `key_scope_mismatch`, `ip_not_allowed`, `live_key_required`, `credits_frozen` |
+| `NotFoundException`            | 404    | `not_found`                                                                                    |
+| `ConflictException`            | 409    | `sequential_already_used`, `ride_not_available`, `webhook_endpoint_limit_reached`              |
+| `UnprocessableEntityException` | 422    | `validation_failed`, `total_mismatch`                                                          |
+| `RateLimitException`           | 429    | `demo_issuer_quota_exceeded`, `account_email_limit_reached`                                    |
+| `InternalServerException`      | 5xx    | `internal_error`, `demo_issuer_unavailable`                                                    |
+| `ApiException`                 | others | `insufficient_credits` (402), `payload_too_large` (413), `unsupported_media_type` (415)        |
+| `ApiConnectionException`       | —      | no answer (network); `ApiTimeoutException` when it timed out                                   |
 
 All of them are in `ec.com.flashpi.exceptions` and extend `FlashpiException`. Some errors carry
 extra data in `getProblem()`, for example `getDocumentId()`, `getLimit()`, `getResetsAt()` or
@@ -329,6 +329,10 @@ and preserves the thread's interrupted status.
 
 Daily limits (such as the demo issuer's quota) are not retried: they are thrown as
 `RateLimitException` with `getRetryAfter()`.
+
+A 402 `insufficient_credits` (the account has no credits left for a live document; test
+documents stay free) and a 403 `credits_frozen` (the account's credits are on hold while Flashpi
+reviews a payment; contact soporte@flashpi.com.ec) are not retried either.
 
 ## Webhooks
 
