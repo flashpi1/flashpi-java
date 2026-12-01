@@ -183,6 +183,18 @@ default, up to 30 s with `waitTimeoutSeconds`) and returns `AUTHORIZED`, `REJECT
 if the SRI takes longer, it returns `PROCESSING` or `PENDING_SRI` and processing continues in the
 background.
 
+`flashpi.status().get()` needs no API key and tells whether the SRI's web services answer in each
+environment, which Flashpi checks every minute: `OPERATIONAL`, `DEGRADED` (they answer in 3
+seconds or more), `OUTAGE` (two checks in a row failed; Flashpi keeps the documents and retries
+them) or `UNKNOWN` (no recent check).
+
+```java
+import ec.com.flashpi.models.SriEnvironmentStatus;
+
+SriEnvironmentStatus sri = flashpi.status().get().getSri().getProduction(); // getTest(): the test environment
+System.out.println(sri.getStatus() + " since " + sri.getSince() + ", " + sri.getLatencyMs() + " ms");
+```
+
 ## Documents
 
 ```java
@@ -461,6 +473,11 @@ for (Establishment establishment :
   System.out.println(establishment.getCode());
 }
 ```
+
+Once it is `READY`, `onboarding.getCertificate().getHolder()` tells whose signature it is: show
+`getCompanyName()` as the company (null for a natural person) and `getJobTitle()` as the holder's
+job title. `getOrganization()` is the certificate's raw O, where some certification authorities
+put their own name.
 
 The .p12 can come from a `Path`, an `InputStream` or its bytes, up to 1 MiB; the SDK reads it once
 and sends the same bytes on every retry.

@@ -8,7 +8,10 @@ import ec.com.flashpi.internal.Readers;
 import ec.com.flashpi.internal.RequestSpec;
 import ec.com.flashpi.models.Status;
 
-/** The API's own status. It needs no API key. */
+/**
+ * The API's status and the availability of the SRI's web services in each environment, which
+ * Flashpi checks every minute. It needs no API key.
+ */
 public final class StatusResource extends Resource {
   private final WithResponse withResponse = new WithResponse(this);
 
@@ -22,7 +25,8 @@ public final class StatusResource extends Resource {
   }
 
   /**
-   * Whether Flashpi is operational.
+   * Whether Flashpi is operational, and whether the SRI's web services answer in the test and
+   * production environments ({@link Status#getSri()}).
    *
    * @return the status
    */
@@ -31,7 +35,8 @@ public final class StatusResource extends Resource {
   }
 
   /**
-   * Whether Flashpi is operational.
+   * Whether Flashpi is operational, and whether the SRI's web services answer in the test and
+   * production environments ({@link Status#getSri()}).
    *
    * @param options the call's options, or null
    * @return the status

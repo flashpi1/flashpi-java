@@ -18,7 +18,9 @@ public final class IssuerOnboardingHolder extends FlashpiModel {
           IssuerOnboardingHolder.class,
           IssuerOnboardingHolder::new,
           Types.member("commonName", Types.STRING, false),
-          Types.member("organization", Types.STRING, false));
+          Types.member("organization", Types.STRING, false),
+          Types.member("companyName", Types.STRING, false),
+          Types.member("jobTitle", Types.STRING, false));
 
   private IssuerOnboardingHolder(Map<String, Object> members, Map<String, Object> additionalProperties) {
     super(members, additionalProperties);
@@ -51,12 +53,33 @@ public final class IssuerOnboardingHolder extends FlashpiModel {
   }
 
   /**
-   * Organization (O): usually the company of a legal representative. Required.
+   * Organization (O) as the certificate's subject states it. Some CAs put their own name there:
+   * show companyName as the company. Required.
    *
    * @return the member, or null when it is null or not set
    */
   public String getOrganization() {
     return (String) get("organization");
+  }
+
+  /**
+   * The company (razón social) the certificate states: where the issuing CA keeps it (its own field
+   * on older certificates, else the subject's O), never the CA's own name. Null for a natural
+   * person or when it is not known. Required.
+   *
+   * @return the member, or null when it is null or not set
+   */
+  public String getCompanyName() {
+    return (String) get("companyName");
+  }
+
+  /**
+   * The holder's job title (cargo), when the certificate states it. Required.
+   *
+   * @return the member, or null when it is null or not set
+   */
+  public String getJobTitle() {
+    return (String) get("jobTitle");
   }
 
   /** Builds a {@link IssuerOnboardingHolder}. Members left unset are not sent. */
@@ -76,13 +99,36 @@ public final class IssuerOnboardingHolder extends FlashpiModel {
     }
 
     /**
-     * Organization (O): usually the company of a legal representative. Null sends null.
+     * Organization (O) as the certificate's subject states it. Some CAs put their own name there:
+     * show companyName as the company. Null sends null.
      *
      * @param organization the value
      * @return this builder
      */
     public Builder organization(String organization) {
       return set("organization", organization);
+    }
+
+    /**
+     * The company (razón social) the certificate states: where the issuing CA keeps it (its own
+     * field on older certificates, else the subject's O), never the CA's own name. Null for a
+     * natural person or when it is not known. Null sends null.
+     *
+     * @param companyName the value
+     * @return this builder
+     */
+    public Builder companyName(String companyName) {
+      return set("companyName", companyName);
+    }
+
+    /**
+     * The holder's job title (cargo), when the certificate states it. Null sends null.
+     *
+     * @param jobTitle the value
+     * @return this builder
+     */
+    public Builder jobTitle(String jobTitle) {
+      return set("jobTitle", jobTitle);
     }
   }
 }

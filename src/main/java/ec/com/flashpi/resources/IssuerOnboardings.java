@@ -18,6 +18,11 @@ import ec.com.flashpi.models.IssuerOnboarding;
  * verifying} until it is {@code ready} (Flashpi reads the holder, RUC and SRI data) or {@code
  * rejected}, review the prefill, then complete it.
  *
+ * <p>The holder ({@code getCertificate().getHolder()}) gives the company the certificate states in
+ * {@code getCompanyName()}, null for a natural person, and the holder's job title in {@code
+ * getJobTitle()}. {@code getOrganization()} is the certificate's raw O, where some certification
+ * authorities put their own name: show {@code getCompanyName()} as the company.
+ *
  * <p>Needs an account-scoped API key with read_write access.
  */
 public final class IssuerOnboardings extends Resource {

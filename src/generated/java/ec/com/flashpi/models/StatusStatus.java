@@ -6,7 +6,10 @@ package ec.com.flashpi.models;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** Overall status of Flashpi. A value this version of the SDK does not know reads as UNKNOWN. */
+/**
+ * Overall status of Flashpi: {@code operational} whenever the API answers. A value this version of
+ * the SDK does not know reads as UNKNOWN.
+ */
 public enum StatusStatus {
   /** {@code operational} */
   OPERATIONAL("operational"),
