@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.3](https://github.com/flashpi1/flashpi-java/compare/v0.2.2...v0.2.3) (2026-12-01)
+
+
+### Bug fixes
+
+* **models:** add the billing error codes insufficient_credits and credits_frozen ([60638d8](https://github.com/flashpi1/flashpi-java/commit/60638d87d7a6e6c2706f31a385f11ccc79672eb6))
+* **models:** add the billing error codes insufficient_credits and credits_frozen ([0169102](https://github.com/flashpi1/flashpi-java/commit/0169102996283267f1f85283338f4dab8a43fbaf))
+
 ## [0.2.2](https://github.com/flashpi1/flashpi-java/compare/v0.2.1...v0.2.2) (2026-12-01)
 
 
