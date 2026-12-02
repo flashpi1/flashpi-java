@@ -171,12 +171,6 @@ public enum ErrorCode {
   /** {@code demo_issuer_unavailable} */
   DEMO_ISSUER_UNAVAILABLE("demo_issuer_unavailable"),
 
-  /** {@code insufficient_credits} */
-  INSUFFICIENT_CREDITS("insufficient_credits"),
-
-  /** {@code credits_frozen} */
-  CREDITS_FROZEN("credits_frozen"),
-
   /** {@code account_suspended} */
   ACCOUNT_SUSPENDED("account_suspended"),
 
