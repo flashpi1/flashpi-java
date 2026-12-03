@@ -59,9 +59,10 @@ public final class DocumentTax extends FlashpiModel {
   /**
    * For {@code vat}, the rate: {@code 0}, {@code 5}, {@code 8} (differentiated, tourism), {@code
    * 12}, {@code 13}, {@code 14}, {@code 15}, {@code exempt} or {@code not_subject}; it must be in
-   * force on the issue date (for credit and debit notes, on the modified document issue date). For
-   * {@code ice}, the ad valorem percentage with up to 2 decimals (for example {@code 75}).
-   * Required.
+   * force on the issue date (for credit and debit notes, on the modified document issue date):
+   * {@code 12} until 2024-03-31, {@code 14} from 2016-06-01 to 2017-05-31, {@code 5} and {@code 15}
+   * from 2024-04-01, and {@code 13} never. For {@code ice}, the ad valorem percentage with up to 2
+   * decimals (for example {@code 75}). Required.
    *
    * @return the member, or null when it is null or not set
    */
@@ -97,9 +98,10 @@ public final class DocumentTax extends FlashpiModel {
     /**
      * For {@code vat}, the rate: {@code 0}, {@code 5}, {@code 8} (differentiated, tourism), {@code
      * 12}, {@code 13}, {@code 14}, {@code 15}, {@code exempt} or {@code not_subject}; it must be in
-     * force on the issue date (for credit and debit notes, on the modified document issue date).
-     * For {@code ice}, the ad valorem percentage with up to 2 decimals (for example {@code 75}).
-     * Null sends null.
+     * force on the issue date (for credit and debit notes, on the modified document issue date):
+     * {@code 12} until 2024-03-31, {@code 14} from 2016-06-01 to 2017-05-31, {@code 5} and {@code
+     * 15} from 2024-04-01, and {@code 13} never. For {@code ice}, the ad valorem percentage with up
+     * to 2 decimals (for example {@code 75}). Null sends null.
      *
      * @param rate the value
      * @return this builder

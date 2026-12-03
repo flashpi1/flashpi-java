@@ -123,6 +123,21 @@ public enum ErrorCode {
   /** {@code document_too_large} */
   DOCUMENT_TOO_LARGE("document_too_large"),
 
+  /** {@code certificate_required} */
+  CERTIFICATE_REQUIRED("certificate_required"),
+
+  /** {@code certificate_expired} */
+  CERTIFICATE_EXPIRED("certificate_expired"),
+
+  /** {@code certificate_not_yet_valid} */
+  CERTIFICATE_NOT_YET_VALID("certificate_not_yet_valid"),
+
+  /** {@code certificate_blocked} */
+  CERTIFICATE_BLOCKED("certificate_blocked"),
+
+  /** {@code certificate_revoked} */
+  CERTIFICATE_REVOKED("certificate_revoked"),
+
   /** {@code document_not_authorized} */
   DOCUMENT_NOT_AUTHORIZED("document_not_authorized"),
 

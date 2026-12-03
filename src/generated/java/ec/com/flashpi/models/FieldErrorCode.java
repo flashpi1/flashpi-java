@@ -56,6 +56,9 @@ public enum FieldErrorCode {
   /** {@code final_consumer_not_allowed} */
   FINAL_CONSUMER_NOT_ALLOWED("final_consumer_not_allowed"),
 
+  /** {@code final_consumer_limit_exceeded} */
+  FINAL_CONSUMER_LIMIT_EXCEEDED("final_consumer_limit_exceeded"),
+
   /** {@code not_in_force} */
   NOT_IN_FORCE("not_in_force"),
 
@@ -79,6 +82,18 @@ public enum FieldErrorCode {
 
   /** {@code date_too_late} */
   DATE_TOO_LATE("date_too_late"),
+
+  /** {@code date_mismatch} */
+  DATE_MISMATCH("date_mismatch"),
+
+  /** {@code modified_document_not_authorized} */
+  MODIFIED_DOCUMENT_NOT_AUTHORIZED("modified_document_not_authorized"),
+
+  /** {@code final_consumer_invoice} */
+  FINAL_CONSUMER_INVOICE("final_consumer_invoice"),
+
+  /** {@code credit_exceeds_invoice} */
+  CREDIT_EXCEEDS_INVOICE("credit_exceeds_invoice"),
 
   /** {@code discount_exceeds_amount} */
   DISCOUNT_EXCEEDS_AMOUNT("discount_exceeds_amount"),
