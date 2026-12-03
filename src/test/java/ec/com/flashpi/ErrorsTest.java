@@ -17,6 +17,7 @@ import ec.com.flashpi.exceptions.PermissionDeniedException;
 import ec.com.flashpi.exceptions.RateLimitException;
 import ec.com.flashpi.exceptions.UnprocessableEntityException;
 import ec.com.flashpi.internal.RetryAfter;
+import ec.com.flashpi.models.CreateCreditNote;
 import ec.com.flashpi.models.CreateInvoice;
 import ec.com.flashpi.models.CreateWebhookEndpoint;
 import ec.com.flashpi.models.ErrorCode;
@@ -30,6 +31,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -136,6 +138,73 @@ class ErrorsTest {
             FieldErrorCode.CERTIFICATE_RUC_MISSING),
         invalid.getErrors().stream().map(FieldError::getCode).collect(Collectors.toList()));
     assertEquals(3, http.requests.size());
+  }
+
+  @Test
+  void issuingWithoutACertificateThatCanSignIsAConflictThatIsNotRetried() {
+    Map<String, ErrorCode> codes = new LinkedHashMap<>();
+    codes.put("certificate_required", ErrorCode.CERTIFICATE_REQUIRED);
+    codes.put("certificate_expired", ErrorCode.CERTIFICATE_EXPIRED);
+    codes.put("certificate_not_yet_valid", ErrorCode.CERTIFICATE_NOT_YET_VALID);
+    codes.put("certificate_blocked", ErrorCode.CERTIFICATE_BLOCKED);
+    codes.put("certificate_revoked", ErrorCode.CERTIFICATE_REVOKED);
+    for (Map.Entry<String, ErrorCode> code : codes.entrySet()) {
+      FakeHttpClient http = new FakeHttpClient().always(Answer.problem(409, code.getKey()));
+      ConflictException error =
+          assertThrows(
+              ConflictException.class,
+              () ->
+                  Support.client(http)
+                      .invoices()
+                      .create(CreateInvoice.builder().issuerId("issuer").build()));
+      assertEquals(code.getKey(), error.getCode());
+      assertEquals(code.getValue(), error.getProblem().getCode());
+      assertEquals(1, http.requests.size(), code.getKey());
+    }
+  }
+
+  @Test
+  void readsTheFieldCodesOfTheSriRules() {
+    FakeHttpClient http =
+        new FakeHttpClient()
+            .then(
+                Answer.json(
+                    422,
+                    "{\"status\":422,\"code\":\"validation_failed\",\"errors\":["
+                        + "{\"field\":\"customer.idType\",\"code\":\"final_consumer_limit_exceeded\",\"message\":\"m\"}]}"))
+            .then(
+                Answer.json(
+                    422,
+                    "{\"status\":422,\"code\":\"validation_failed\",\"errors\":["
+                        + "{\"field\":\"modifiedDocument.number\",\"code\":\"modified_document_not_authorized\",\"message\":\"m\"},"
+                        + "{\"field\":\"modifiedDocument.issueDate\",\"code\":\"date_mismatch\",\"message\":\"m\"},"
+                        + "{\"field\":\"modifiedDocument.number\",\"code\":\"final_consumer_invoice\",\"message\":\"m\"},"
+                        + "{\"field\":\"modifiedDocument.number\",\"code\":\"credit_exceeds_invoice\",\"message\":\"m\"}]}"));
+    Flashpi flashpi = Support.client(http);
+
+    UnprocessableEntityException invoice =
+        assertThrows(
+            UnprocessableEntityException.class,
+            () -> flashpi.invoices().create(CreateInvoice.builder().issuerId("issuer").build()));
+    assertEquals(
+        FieldErrorCode.FINAL_CONSUMER_LIMIT_EXCEEDED, invoice.getErrors().get(0).getCode());
+    assertEquals("customer.idType", invoice.getErrors().get(0).getField());
+
+    UnprocessableEntityException creditNote =
+        assertThrows(
+            UnprocessableEntityException.class,
+            () ->
+                flashpi
+                    .creditNotes()
+                    .create(CreateCreditNote.builder().issuerId("issuer").build()));
+    assertEquals(
+        List.of(
+            FieldErrorCode.MODIFIED_DOCUMENT_NOT_AUTHORIZED,
+            FieldErrorCode.DATE_MISMATCH,
+            FieldErrorCode.FINAL_CONSUMER_INVOICE,
+            FieldErrorCode.CREDIT_EXCEEDS_INVOICE),
+        creditNote.getErrors().stream().map(FieldError::getCode).collect(Collectors.toList()));
+    assertEquals(2, http.requests.size());
   }
 
   @Test

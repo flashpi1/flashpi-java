@@ -60,8 +60,9 @@ public final class Withholding extends FlashpiModel {
 
   /**
    * Withholding code: TABLA 20 for {@code vat} (for example {@code 1} = 30%, {@code 2} = 70%,
-   * {@code 3} = 100%) and {@code isd}, the Catálogo ATS for {@code income_tax} (for example {@code
-   * 312}). Required.
+   * {@code 3} = 100%) and {@code isd}, the SRI Catálogo ATS for {@code income_tax} (for example
+   * {@code 312}; written without spaces, {@code 323M} for the catalog's {@code 323 M}). It must be
+   * in force on the issue date. Required.
    *
    * @return the member, or null when it is null or not set
    */
@@ -79,8 +80,11 @@ public final class Withholding extends FlashpiModel {
   }
 
   /**
-   * Percentage. Required for {@code income_tax}; for {@code vat} and {@code isd} Flashpi takes it
-   * from the code, and a different value is refused.
+   * Percentage. For {@code vat} and {@code isd} Flashpi takes it from the code, and a different
+   * value is refused. For {@code income_tax} the Catálogo ATS table in force on the issue date
+   * decides: a code with one percentage takes it when this is left out and refuses another, a code
+   * with several percentages or a range needs one of them, and a code the catalog leaves open (for
+   * example {@code 346}) takes the percentage sent.
    *
    * @return the member, or null when it is null or not set
    */
@@ -124,8 +128,9 @@ public final class Withholding extends FlashpiModel {
 
     /**
      * Withholding code: TABLA 20 for {@code vat} (for example {@code 1} = 30%, {@code 2} = 70%,
-     * {@code 3} = 100%) and {@code isd}, the Catálogo ATS for {@code income_tax} (for example
-     * {@code 312}). Null sends null.
+     * {@code 3} = 100%) and {@code isd}, the SRI Catálogo ATS for {@code income_tax} (for example
+     * {@code 312}; written without spaces, {@code 323M} for the catalog's {@code 323 M}). It must
+     * be in force on the issue date. Null sends null.
      *
      * @param code the value
      * @return this builder
@@ -145,8 +150,11 @@ public final class Withholding extends FlashpiModel {
     }
 
     /**
-     * Percentage. Required for {@code income_tax}; for {@code vat} and {@code isd} Flashpi takes it
-     * from the code, and a different value is refused. Null sends null.
+     * Percentage. For {@code vat} and {@code isd} Flashpi takes it from the code, and a different
+     * value is refused. For {@code income_tax} the Catálogo ATS table in force on the issue date
+     * decides: a code with one percentage takes it when this is left out and refuses another, a
+     * code with several percentages or a range needs one of them, and a code the catalog leaves
+     * open (for example {@code 346}) takes the percentage sent. Null sends null.
      *
      * @param rate the value
      * @return this builder
