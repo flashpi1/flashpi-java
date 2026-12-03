@@ -28,14 +28,14 @@ Maven:
 <dependency>
   <groupId>ec.com.flashpi</groupId>
   <artifactId>flashpi-java</artifactId>
-  <version>0.3.0</version> <!-- x-release-please-version -->
+  <version>0.3.1</version> <!-- x-release-please-version -->
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("ec.com.flashpi:flashpi-java:0.3.0") // x-release-please-version
+implementation("ec.com.flashpi:flashpi-java:0.3.1") // x-release-please-version
 ```
 
 ## Primeros pasos
