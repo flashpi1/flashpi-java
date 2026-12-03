@@ -5,8 +5,9 @@ Ecuador, para Java y Kotlin.
 
 [English](https://github.com/flashpi1/flashpi-java/blob/main/README.en.md)
 
-- Las 45 operaciones de la API: los seis comprobantes, documentos (XML, RIDE en PDF, correo),
-  emisores con establecimientos, puntos de emisión y certificados .p12, webhooks y eventos.
+- Las 50 operaciones de la API: los seis comprobantes, documentos (XML, RIDE en PDF, correo),
+  exportaciones de comprobantes en un ZIP, emisores con establecimientos, puntos de emisión y
+  certificados .p12, webhooks y eventos.
 - Modelos generados del documento OpenAPI de la API, con getters tipados y builders
   (`CreateInvoice.builder()`), enums y fechas de `java.time`: tu IDE conoce cada campo.
 - Reintentos seguros: cada emisión lleva un `Idempotency-Key`, así que un reintento nunca emite
@@ -214,6 +215,65 @@ Files.write(Path.of(invoice.getAccessKey() + ".pdf"), pdf);
 flashpi.documents().sendEmail(invoice.getId()); // envía RIDE y XML al correo del documento
 ```
 
+## Exportaciones
+
+Una exportación reúne en un ZIP los comprobantes de un emisor emitidos entre dos fechas: el XML
+autorizado y el RIDE (PDF) de cada comprobante autorizado, más un `index.csv` con todos los
+comprobantes de esas fechas, en cualquier estado. Las fechas son días del calendario de Ecuador,
+ambas incluidas, de hasta un año y ninguna después de hoy. Una clave de pruebas exporta los
+comprobantes de pruebas y una de producción, los de producción. Crearla pide una clave de lectura
+y escritura; las exportaciones no usan créditos.
+
+```java
+import ec.com.flashpi.models.CreateExport;
+import ec.com.flashpi.models.Export;
+import java.time.LocalDate;
+
+Export export =
+    flashpi
+        .exports()
+        .create(
+            CreateExport.builder()
+                .issuerId(issuerId)
+                .issueDateFrom(LocalDate.of(2026, 11, 1))
+                .issueDateTo(LocalDate.of(2026, 11, 30))
+                .build());
+System.out.println(export.getId() + " " + export.getStatus()); // QUEUED
+```
+
+Flashpi arma el ZIP en segundo plano (`QUEUED`, luego `PROCESSING`). Para saber cuándo termina,
+escucha los webhooks `export.completed` y `export.failed` (llegan como `ExportEvent`, con la
+exportación en `getData()`) o consulta `flashpi.exports().get(exportId)` hasta que su estado sea
+`COMPLETED` o `FAILED`. Cada emisor tiene a lo sumo una exportación en cola o en preparación por
+ambiente: otra responde 409 `export_in_progress`. `flashpi.exports().list()` las lista de la más
+reciente a la más antigua (filtra por emisor y estado con `ExportsListParams`).
+
+Cuando está `COMPLETED`, `downloadLink()` te da un enlace al ZIP que funciona durante 5 minutos
+(`getExpiresAt()`): pide uno nuevo cada vez que lo necesites, mientras el ZIP se guarde (7 días,
+hasta el `getExpiresAt()` de la exportación; después, 410 `export_expired`). El SDK solo pide el
+enlace: descarga el ZIP con cualquier cliente HTTP y **sin** el encabezado `Authorization`. El
+enlace ya lleva su propia firma, el almacenamiento rechaza una segunda autenticación y tu clave de
+API nunca debe salir hacia él.
+
+```java
+import ec.com.flashpi.models.ExportDownload;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Path;
+
+ExportDownload link = flashpi.exports().downloadLink(exportId);
+HttpResponse<Path> zip =
+    HttpClient.newHttpClient()
+        .send(
+            HttpRequest.newBuilder(URI.create(link.getUrl())).build(), // sin Authorization
+            HttpResponse.BodyHandlers.ofFile(Path.of(link.getFilename())));
+if (zip.statusCode() != 200) {
+  throw new IllegalStateException("El enlace ya no sirve: pide otro con downloadLink()");
+}
+```
+
 ## Listas y paginación
 
 Una lista devuelve una página. Con `for` (o `stream()`) recorres todas las páginas, que se piden
@@ -274,11 +334,11 @@ try {
 | `AuthenticationException`      | 401    | `authentication_required`, `invalid_api_key`                                                   |
 | `PermissionDeniedException`    | 403    | `key_read_only`, `key_scope_mismatch`, `ip_not_allowed`, `live_key_required`, `credits_frozen` |
 | `NotFoundException`            | 404    | `not_found`                                                                                    |
-| `ConflictException`            | 409    | `sequential_already_used`, `ride_not_available`, `webhook_endpoint_limit_reached`              |
+| `ConflictException`            | 409    | `sequential_already_used`, `certificate_in_use`, `export_in_progress`, `export_not_ready`      |
 | `UnprocessableEntityException` | 422    | `validation_failed`, `total_mismatch`                                                          |
 | `RateLimitException`           | 429    | `demo_issuer_quota_exceeded`, `account_email_limit_reached`                                    |
 | `InternalServerException`      | 5xx    | `internal_error`, `demo_issuer_unavailable`                                                    |
-| `ApiException`                 | otros  | `insufficient_credits` (402), `payload_too_large` (413), `unsupported_media_type` (415)        |
+| `ApiException`                 | otros  | `insufficient_credits` (402), `export_expired` (410), `payload_too_large` (413)                |
 | `ApiConnectionException`       | —      | sin respuesta (red); `ApiTimeoutException` si se agotó el plazo                                |
 
 Todas están en `ec.com.flashpi.exceptions` y derivan de `FlashpiException`. Algunos errores traen
@@ -399,7 +459,9 @@ listas de textos.
 
 Guarda el `getId()` del evento y descarta los repetidos: un evento puede llegar más de una vez.
 Durante una rotación del secreto, Flashpi firma con el nuevo y el anterior, así que cualquiera de
-los dos sirve. Un evento de un tipo que esta versión del SDK aún no conoce llega como
+los dos sirve. Los eventos de certificados (también `certificate.deleted`) llegan como
+`CertificateEvent` y los de exportaciones (`export.completed`, `export.failed`) como
+`ExportEvent`. Un evento de un tipo que esta versión del SDK aún no conoce llega como
 `EventThin`. Si el endpoint usa el modo `thin` (sin `data`), pide el evento completo con
 `flashpi.events().get(event.getId())`.
 
@@ -501,6 +563,28 @@ sube un certificado solo para el modo de la clave que usas (pruebas o producció
 Un certificado aceptado trae en `getWarnings()` lo que conviene corregir aunque no le impide
 firmar: un certificado de pruebas que no es del RUC del emisor se acepta con `ruc_mismatch` y
 firma solo comprobantes de prueba.
+
+Para **eliminar un certificado**, como una firma que reemplazaste o una que subiste por error, usa
+`delete`: Flashpi borra de inmediato el .p12 y su contraseña, y el certificado no vuelve a firmar
+(un comprobante emitido después termina `FAILED` con `certificate_required` hasta que se acepte
+otro, así que sube primero la firma nueva). Devuelve el certificado con estado `DELETED` y su
+`getDeletedAt()`: sus datos públicos se conservan para que los comprobantes que firmó sigan siendo
+explicables, y por eso un emisor que tuvo un certificado no se puede eliminar. Flashpi genera el
+evento `certificate.deleted`.
+
+```java
+import ec.com.flashpi.models.Certificate;
+
+Certificate deleted = flashpi.issuers().certificates().delete(issuerId, certificateId);
+System.out.println(deleted.getStatus() + " " + deleted.getDeletedAt()); // DELETED y cuándo
+```
+
+Mientras se firman comprobantes con él o mientras sigue `PROCESSING`, la API responde 409
+`certificate_in_use`: inténtalo en unos minutos. Un certificado del onboarding sirve a pruebas y
+producción (`getAllModes()`): si el emisor ya tiene comprobantes de producción, eliminarlo pide una
+clave `fp_live_` (403 `live_key_required`). Un 503 `service_unavailable` significa que el
+certificado ya quedó eliminado pero falta borrar su .p12: el SDK lo reintenta, y volver a llamar a
+`delete` lo termina. Eliminar un certificado ya eliminado no cambia nada.
 
 ## Opciones
 

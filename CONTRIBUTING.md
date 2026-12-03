@@ -26,7 +26,8 @@ java scripts/OpenApi.java check && ./mvnw spotless:check && ./mvnw verify && ./m
 - CI also runs the tests on Java 11, 17, 21 and 25, and on Java 11 with Jackson 2.13.5
   (`./mvnw verify -Djackson.version=2.13.5`), the oldest the SDK supports.
 - `ReadmeTest` compiles every java block of both READMEs. A block is either a class or statements,
-  which run inside a method where `flashpi`, `body`, `invoice`, `documentId` and `order` exist.
+  which run inside a method where `flashpi`, `body`, `invoice`, `documentId`, `issuerId`,
+  `certificateId`, `exportId` and `order` exist.
   After changing a Kotlin example, run `./mvnw test -Dtest=ReadmeTest -Dreadme.update=true` and
   `./mvnw -Pkotlin test-compile`, which compiles it.
 - This builds the jars and checks them file by file, as the release does:
