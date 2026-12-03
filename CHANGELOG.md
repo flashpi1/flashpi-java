@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0](https://github.com/flashpi1/flashpi-java/compare/v0.2.3...v0.3.0) (2026-12-03)
+
+
+### Features
+
+* bulk exports and certificate deletion ([5cfe73a](https://github.com/flashpi1/flashpi-java/commit/5cfe73a1f368e491787561b8e2ef9d964073b723))
+* **certificates:** delete a certificate ([149d7e7](https://github.com/flashpi1/flashpi-java/commit/149d7e775c49ce295c56cd4cd970449f02347a28))
+* **exports:** export an issuer's documents in bulk ([f010cb7](https://github.com/flashpi1/flashpi-java/commit/f010cb71bc589542476c86925d79511d5c482153))
+
 ## [0.2.3](https://github.com/flashpi1/flashpi-java/compare/v0.2.2...v0.2.3) (2026-12-01)
 
 
