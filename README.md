@@ -334,7 +334,7 @@ try {
 | `AuthenticationException`      | 401    | `authentication_required`, `invalid_api_key`                                                   |
 | `PermissionDeniedException`    | 403    | `key_read_only`, `key_scope_mismatch`, `ip_not_allowed`, `live_key_required`, `credits_frozen` |
 | `NotFoundException`            | 404    | `not_found`                                                                                    |
-| `ConflictException`            | 409    | `sequential_already_used`, `certificate_in_use`, `export_in_progress`, `export_not_ready`      |
+| `ConflictException`            | 409    | `sequential_already_used`, `certificate_required`, `certificate_in_use`, `export_in_progress`  |
 | `UnprocessableEntityException` | 422    | `validation_failed`, `total_mismatch`                                                          |
 | `RateLimitException`           | 429    | `demo_issuer_quota_exceeded`, `account_email_limit_reached`                                    |
 | `InternalServerException`      | 5xx    | `internal_error`, `demo_issuer_unavailable`                                                    |
@@ -345,6 +345,17 @@ Todas están en `ec.com.flashpi.exceptions` y derivan de `FlashpiException`. Alg
 datos extra en `getProblem()`, por ejemplo `getDocumentId()`, `getLimit()`, `getResetsAt()` o
 `getRideStatus()`. Para recibir los mensajes en español:
 `Flashpi.builder().language(Language.ES).build()`.
+
+Al emitir, un 409 `certificate_required`, `certificate_expired`, `certificate_not_yet_valid`,
+`certificate_blocked` o `certificate_revoked` significa que el emisor no tiene un certificado que
+pueda firmar en el modo de la clave (ninguno aceptado, o el motivo del más reciente): no se crea
+nada ni se usa un secuencial, así que vuelve a emitir cuando haya uno. No se reintenta.
+
+Un 422 `validation_failed` también lista en `getErrors()` las reglas del SRI que la API revisa al
+emitir, por ejemplo `final_consumer_limit_exceeded` (una factura a consumidor final de más de
+USD 50,00, IVA incluido) y, en una nota de crédito sobre una factura que emitiste con Flashpi,
+`modified_document_not_authorized`, `date_mismatch`, `final_consumer_invoice` y
+`credit_exceeds_invoice`. El mensaje dice el límite, la fecha, el estado o el saldo disponible.
 
 ## Reintentos e idempotencia
 
@@ -566,11 +577,11 @@ firma solo comprobantes de prueba.
 
 Para **eliminar un certificado**, como una firma que reemplazaste o una que subiste por error, usa
 `delete`: Flashpi borra de inmediato el .p12 y su contraseña, y el certificado no vuelve a firmar
-(un comprobante emitido después termina `FAILED` con `certificate_required` hasta que se acepte
-otro, así que sube primero la firma nueva). Devuelve el certificado con estado `DELETED` y su
-`getDeletedAt()`: sus datos públicos se conservan para que los comprobantes que firmó sigan siendo
-explicables, y por eso un emisor que tuvo un certificado no se puede eliminar. Flashpi genera el
-evento `certificate.deleted`.
+(mientras no se acepte otro, emitir responde 409 `certificate_required` sin crear el comprobante, y
+uno creado antes que aún no se firmó termina `FAILED` con ese código, así que sube primero la firma
+nueva). Devuelve el certificado con estado `DELETED` y su `getDeletedAt()`: sus datos públicos se
+conservan para que los comprobantes que firmó sigan siendo explicables, y por eso un emisor que tuvo
+un certificado no se puede eliminar. Flashpi genera el evento `certificate.deleted`.
 
 ```java
 import ec.com.flashpi.models.Certificate;

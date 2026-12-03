@@ -140,10 +140,10 @@ public final class Certificates extends Resource {
 
   /**
    * Deletes a certificate: its .p12 and password are erased at once, and it never signs again
-   * (documents created afterwards fail with {@code certificate_required} until another certificate
-   * is accepted). Its public data stays, so it is returned with status {@code deleted} and its
-   * {@code deletedAt}; deleting a deleted certificate changes nothing (event {@code
-   * certificate.deleted}).
+   * (until another certificate is accepted, issuing is refused with 409 {@code
+   * certificate_required}, and documents created before that and not signed yet fail with it). Its
+   * public data stays, so it is returned with status {@code deleted} and its {@code deletedAt};
+   * deleting a deleted certificate changes nothing (event {@code certificate.deleted}).
    *
    * <p>409 {@code certificate_in_use} while documents are being signed with it or while it is still
    * {@code processing}: try again in a few minutes. 403 {@code live_key_required} for a test key
@@ -161,10 +161,10 @@ public final class Certificates extends Resource {
 
   /**
    * Deletes a certificate: its .p12 and password are erased at once, and it never signs again
-   * (documents created afterwards fail with {@code certificate_required} until another certificate
-   * is accepted). Its public data stays, so it is returned with status {@code deleted} and its
-   * {@code deletedAt}; deleting a deleted certificate changes nothing (event {@code
-   * certificate.deleted}).
+   * (until another certificate is accepted, issuing is refused with 409 {@code
+   * certificate_required}, and documents created before that and not signed yet fail with it). Its
+   * public data stays, so it is returned with status {@code deleted} and its {@code deletedAt};
+   * deleting a deleted certificate changes nothing (event {@code certificate.deleted}).
    *
    * <p>409 {@code certificate_in_use} while documents are being signed with it or while it is still
    * {@code processing}: try again in a few minutes. 403 {@code live_key_required} for a test key
