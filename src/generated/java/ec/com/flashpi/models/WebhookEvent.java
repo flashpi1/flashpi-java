@@ -11,8 +11,8 @@ import java.time.OffsetDateTime;
  * What a webhook carries: an event (see Event) or the activation handshake of an endpoint
  * (WebhookEndpointVerificationEvent). Not in the API contract: the SDK adds it. An event of a type
  * this version of the SDK does not know is read as an EventThin. One of DocumentEvent,
- * CertificateEvent, AccountEvent, WebhookEndpointVerificationEvent, by its {@code type}; EventThin
- * for a type this version does not know: check it with instanceof.
+ * CertificateEvent, AccountEvent, ExportEvent, WebhookEndpointVerificationEvent, by its {@code
+ * type}; EventThin for a type this version does not know: check it with instanceof.
  */
 @JsonSerialize(using = ModelSerializer.class)
 @JsonDeserialize(using = ModelDeserializer.class)

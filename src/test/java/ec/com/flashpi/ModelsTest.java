@@ -145,7 +145,10 @@ class ModelsTest {
         }
         return NODES.textNode("text");
       case "integer":
-        return NODES.numberNode(7);
+        // An int64 member is a Long, which Jackson writes as a long node.
+        return "int64".equals(schema.path("format").asText())
+            ? NODES.numberNode(7L)
+            : NODES.numberNode(7);
       case "number":
         return NODES.numberNode(1.5);
       case "boolean":
@@ -359,6 +362,11 @@ class ModelsTest {
         FieldErrorCode.fromValue("demo_issuer_free_text_not_allowed"));
     assertEquals(
         CertificateWarningCode.RUC_MISMATCH, CertificateWarningCode.fromValue("ruc_mismatch"));
+    // Certificate deletion and bulk exports.
+    assertEquals(ErrorCode.CERTIFICATE_IN_USE, ErrorCode.fromValue("certificate_in_use"));
+    assertEquals(ErrorCode.EXPORT_IN_PROGRESS, ErrorCode.fromValue("export_in_progress"));
+    assertEquals(ErrorCode.EXPORT_NOT_READY, ErrorCode.fromValue("export_not_ready"));
+    assertEquals(ErrorCode.EXPORT_EXPIRED, ErrorCode.fromValue("export_expired"));
     for (DocumentFailureCode code :
         List.of(
             DocumentFailureCode.CERTIFICATE_RUC_MISMATCH,

@@ -30,6 +30,7 @@ public final class RequestSpec<T> {
   final RequestOptions options;
   final Duration minTimeout;
   final boolean recoverDocument;
+  final boolean keepsDeleted;
 
   private RequestSpec(Builder<T> builder) {
     this.method = builder.method;
@@ -42,6 +43,7 @@ public final class RequestSpec<T> {
     this.options = builder.options == null ? RequestOptions.none() : builder.options;
     this.minTimeout = builder.minTimeout;
     this.recoverDocument = builder.recoverDocument;
+    this.keepsDeleted = builder.keepsDeleted;
   }
 
   /**
@@ -88,6 +90,7 @@ public final class RequestSpec<T> {
     private RequestOptions options;
     private Duration minTimeout = Duration.ZERO;
     private boolean recoverDocument;
+    private boolean keepsDeleted;
 
     private Builder(String method, String path, Readers.Reader<T> reader) {
       this.method = method;
@@ -188,6 +191,18 @@ public final class RequestSpec<T> {
      */
     public Builder<T> recoverDocument() {
       this.recoverDocument = true;
+      return this;
+    }
+
+    /**
+     * For a DELETE that answers the deleted resource, which the API keeps (a certificate): deleting
+     * it again answers it again, so a retry answered 404 means it never existed, and stays a {@code
+     * NotFoundException} instead of counting as done.
+     *
+     * @return this builder
+     */
+    public Builder<T> keepsDeleted() {
+      this.keepsDeleted = true;
       return this;
     }
 

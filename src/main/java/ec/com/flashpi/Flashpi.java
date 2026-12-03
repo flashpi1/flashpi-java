@@ -11,6 +11,7 @@ import ec.com.flashpi.resources.CreditNotes;
 import ec.com.flashpi.resources.DebitNotes;
 import ec.com.flashpi.resources.Documents;
 import ec.com.flashpi.resources.Events;
+import ec.com.flashpi.resources.Exports;
 import ec.com.flashpi.resources.Invoices;
 import ec.com.flashpi.resources.IssuerOnboardings;
 import ec.com.flashpi.resources.Issuers;
@@ -83,6 +84,7 @@ public final class Flashpi implements AutoCloseable {
   private final IssuerOnboardings issuerOnboardings;
   private final WebhookEndpoints webhookEndpoints;
   private final Events events;
+  private final Exports exports;
   private final StatusResource status;
   private final Webhooks webhooks = new Webhooks();
 
@@ -141,6 +143,7 @@ public final class Flashpi implements AutoCloseable {
     this.issuerOnboardings = new IssuerOnboardings(engine);
     this.webhookEndpoints = new WebhookEndpoints(engine);
     this.events = new Events(engine);
+    this.exports = new Exports(engine);
     this.status = new StatusResource(engine);
   }
 
@@ -254,12 +257,21 @@ public final class Flashpi implements AutoCloseable {
   }
 
   /**
-   * Events of documents, certificates and email sending.
+   * Events of documents, certificates, email sending and exports.
    *
    * @return the resource
    */
   public Events events() {
     return events;
+  }
+
+  /**
+   * Bulk exports of an issuer's documents (XML and RIDE in a ZIP), by issue date.
+   *
+   * @return the resource
+   */
+  public Exports exports() {
+    return exports;
   }
 
   /**

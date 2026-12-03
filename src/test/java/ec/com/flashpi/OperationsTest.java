@@ -11,6 +11,7 @@ import ec.com.flashpi.models.CreateCreditNote;
 import ec.com.flashpi.models.CreateDebitNote;
 import ec.com.flashpi.models.CreateEmissionPoint;
 import ec.com.flashpi.models.CreateEstablishment;
+import ec.com.flashpi.models.CreateExport;
 import ec.com.flashpi.models.CreateInvoice;
 import ec.com.flashpi.models.CreateIssuer;
 import ec.com.flashpi.models.CreatePurchaseSettlement;
@@ -80,6 +81,7 @@ class OperationsTest {
     calls.put("certificatesUpload", f -> f.issuers().certificates().upload(A, UPLOAD));
     calls.put("certificatesList", f -> f.issuers().certificates().list(A));
     calls.put("certificatesGet", f -> f.issuers().certificates().get(A, B));
+    calls.put("certificatesDelete", f -> f.issuers().certificates().delete(A, B));
     calls.put("issuerOnboardingsCreate", f -> f.issuerOnboardings().create(UPLOAD));
     calls.put("issuerOnboardingsGet", f -> f.issuerOnboardings().get(A));
     calls.put("issuerOnboardingsComplete", f -> f.issuerOnboardings().complete(A));
@@ -115,12 +117,20 @@ class OperationsTest {
         "webhookEndpointsDeliveriesReplay", f -> f.webhookEndpoints().deliveries().replay(A, B));
     calls.put("eventsList", f -> f.events().list());
     calls.put("eventsGet", f -> f.events().get(A));
+    calls.put("exportsCreate", f -> f.exports().create(CreateExport.builder().build()));
+    calls.put("exportsList", f -> f.exports().list());
+    calls.put("exportsGet", f -> f.exports().get(A));
+    calls.put("exportsDownload", f -> f.exports().downloadLink(A));
     return calls;
   }
 
   private static Answer answer(String operationId) {
     if (operationId.endsWith("List")) {
       return Answer.json(200, Support.list("{}", false, null));
+    }
+    if (operationId.equals("certificatesDelete")) {
+      // The API keeps a deleted certificate and answers it.
+      return Answer.json(200, "{\"status\":\"deleted\"}");
     }
     if (operationId.endsWith("Delete")) {
       return Answer.status(204);
@@ -138,7 +148,7 @@ class OperationsTest {
   @Test
   void everyOperationOfTheContractHasExactlyOneCall() throws Exception {
     Map<String, String[]> operations = operations();
-    assertEquals(45, operations.size());
+    assertEquals(50, operations.size());
     assertEquals(new TreeSet<>(operations.keySet()), new TreeSet<>(calls().keySet()));
   }
 
@@ -285,6 +295,7 @@ class OperationsTest {
                 flashpi.webhookEndpoints(),
                 flashpi.webhookEndpoints().deliveries(),
                 flashpi.events(),
+                flashpi.exports(),
                 flashpi.status()));
     int checked = 0;
     for (Object resource : resources) {
@@ -304,7 +315,7 @@ class OperationsTest {
       }
       assertNotNull(view);
     }
-    assertEquals(100, checked);
+    assertEquals(111, checked);
     assertTrue(DocumentIssuer.class.isAssignableFrom(flashpi.invoices().getClass()));
   }
 
@@ -339,6 +350,7 @@ class OperationsTest {
             flashpi.webhookEndpoints(),
             flashpi.webhookEndpoints().deliveries(),
             flashpi.events(),
+            flashpi.exports(),
             flashpi.status());
     int calls = 0;
     for (Object resource : resources) {
@@ -383,7 +395,7 @@ class OperationsTest {
       }
     }
     assertEquals(http.requests.size(), calls);
-    assertEquals(100, calls);
+    assertEquals(111, calls);
   }
 
   private static Set<String> signatures(Class<?> type) {

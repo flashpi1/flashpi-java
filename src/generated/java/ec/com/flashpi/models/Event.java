@@ -9,8 +9,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 /**
  * Something that happened to a resource. The webhook body is this same object (without {@code data}
  * for thin endpoints), and {@code id} is its webhook-id header. One of DocumentEvent,
- * CertificateEvent, AccountEvent, by its {@code type}; EventThin for a type this version does not
- * know: check it with instanceof.
+ * CertificateEvent, AccountEvent, ExportEvent, by its {@code type}; EventThin for a type this
+ * version does not know: check it with instanceof.
  */
 @JsonSerialize(using = ModelSerializer.class)
 @JsonDeserialize(using = ModelDeserializer.class)

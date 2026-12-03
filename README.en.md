@@ -5,8 +5,9 @@ SRI, for Java and Kotlin.
 
 [Español](https://github.com/flashpi1/flashpi-java/blob/main/README.md)
 
-- The API's 45 operations: the six document types, documents (XML, RIDE PDF, email), issuers with
-  their establishments, emission points and .p12 certificates, webhooks and events.
+- The API's 50 operations: the six document types, documents (XML, RIDE PDF, email), document
+  exports in a ZIP, issuers with their establishments, emission points and .p12 certificates,
+  webhooks and events.
 - Models generated from the API's OpenAPI document, with typed getters and builders
   (`CreateInvoice.builder()`), enums and `java.time` dates: your IDE knows every field.
 - Safe retries: every document you issue carries an `Idempotency-Key`, so a retry never issues it
@@ -212,6 +213,64 @@ Files.write(Path.of(invoice.getAccessKey() + ".pdf"), pdf);
 flashpi.documents().sendEmail(invoice.getId()); // emails the RIDE and the XML to the document's address
 ```
 
+## Exports
+
+An export gathers in one ZIP an issuer's documents issued between two dates: the authorized XML
+and the RIDE (PDF) of each authorized document, plus an `index.csv` of every document of those
+dates, in any status. The dates are Ecuador calendar dates, both inclusive, at most one year apart
+and none after today. A test key exports test documents and a live key live ones. Creating one
+needs a read and write key; exports use no credits.
+
+```java
+import ec.com.flashpi.models.CreateExport;
+import ec.com.flashpi.models.Export;
+import java.time.LocalDate;
+
+Export export =
+    flashpi
+        .exports()
+        .create(
+            CreateExport.builder()
+                .issuerId(issuerId)
+                .issueDateFrom(LocalDate.of(2026, 11, 1))
+                .issueDateTo(LocalDate.of(2026, 11, 30))
+                .build());
+System.out.println(export.getId() + " " + export.getStatus()); // QUEUED
+```
+
+Flashpi builds the ZIP in the background (`QUEUED`, then `PROCESSING`). To know when it is done,
+listen to the `export.completed` and `export.failed` webhooks (they arrive as `ExportEvent`, with
+the export in `getData()`) or call `flashpi.exports().get(exportId)` until its status is
+`COMPLETED` or `FAILED`. Each issuer has at most one export queued or being built per mode: another
+one is answered 409 `export_in_progress`. `flashpi.exports().list()` lists them, newest first
+(filter by issuer and status with `ExportsListParams`).
+
+Once it is `COMPLETED`, `downloadLink()` gives you a link to the ZIP that works for 5 minutes
+(`getExpiresAt()`): ask for a new one whenever you need it, while the ZIP is kept (7 days, until
+the export's `getExpiresAt()`; afterwards, 410 `export_expired`). The SDK only asks for the link:
+download the ZIP with any HTTP client and **without** the `Authorization` header. The link carries
+its own signature, the storage refuses a second kind of authentication, and your API key must never
+go to it.
+
+```java
+import ec.com.flashpi.models.ExportDownload;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Path;
+
+ExportDownload link = flashpi.exports().downloadLink(exportId);
+HttpResponse<Path> zip =
+    HttpClient.newHttpClient()
+        .send(
+            HttpRequest.newBuilder(URI.create(link.getUrl())).build(), // no Authorization
+            HttpResponse.BodyHandlers.ofFile(Path.of(link.getFilename())));
+if (zip.statusCode() != 200) {
+  throw new IllegalStateException("The link no longer works: ask for another with downloadLink()");
+}
+```
+
 ## Lists and pagination
 
 A list returns a page. A `for` loop (or `stream()`) walks every page, fetching them as you go:
@@ -271,11 +330,11 @@ try {
 | `AuthenticationException`      | 401    | `authentication_required`, `invalid_api_key`                                                   |
 | `PermissionDeniedException`    | 403    | `key_read_only`, `key_scope_mismatch`, `ip_not_allowed`, `live_key_required`, `credits_frozen` |
 | `NotFoundException`            | 404    | `not_found`                                                                                    |
-| `ConflictException`            | 409    | `sequential_already_used`, `ride_not_available`, `webhook_endpoint_limit_reached`              |
+| `ConflictException`            | 409    | `sequential_already_used`, `certificate_in_use`, `export_in_progress`, `export_not_ready`      |
 | `UnprocessableEntityException` | 422    | `validation_failed`, `total_mismatch`                                                          |
 | `RateLimitException`           | 429    | `demo_issuer_quota_exceeded`, `account_email_limit_reached`                                    |
 | `InternalServerException`      | 5xx    | `internal_error`, `demo_issuer_unavailable`                                                    |
-| `ApiException`                 | others | `insufficient_credits` (402), `payload_too_large` (413), `unsupported_media_type` (415)        |
+| `ApiException`                 | others | `insufficient_credits` (402), `export_expired` (410), `payload_too_large` (413)                |
 | `ApiConnectionException`       | —      | no answer (network); `ApiTimeoutException` when it timed out                                   |
 
 All of them are in `ec.com.flashpi.exceptions` and extend `FlashpiException`. Some errors carry
@@ -393,7 +452,9 @@ With a servlet, pass the headers as `request::getHeader`:
 `headers::getFirst`. The headers can also be any `Map` whose values are text or lists of text.
 
 Keep the event's `getId()` and drop repeats: an event can arrive more than once. During a secret
-rotation Flashpi signs with the new secret and the previous one, so either works. An event of a
+rotation Flashpi signs with the new secret and the previous one, so either works. Certificate
+events (`certificate.deleted` too) arrive as `CertificateEvent` and export events
+(`export.completed`, `export.failed`) as `ExportEvent`. An event of a
 type this version of the SDK does not know yet arrives as an `EventThin`. If the endpoint uses
 the `thin` mode (no `data`), fetch the whole event with `flashpi.events().get(event.getId())`.
 
@@ -494,6 +555,28 @@ certificate only for the mode of the key you use (test or live).
 An accepted certificate lists in `getWarnings()` what to fix that does not stop it signing: a test
 certificate that is not for the issuer's RUC is accepted with `ruc_mismatch` and signs test
 documents only.
+
+To **delete a certificate**, such as a signature you replaced or one you uploaded by mistake, use
+`delete`: Flashpi erases the .p12 and its password at once, and the certificate never signs again
+(a document issued afterwards ends `FAILED` with `certificate_required` until another certificate
+is accepted, so upload the new signature first). It returns the certificate with status `DELETED`
+and its `getDeletedAt()`: its public data stays, so the documents it signed stay explainable, which
+is also why an issuer that had a certificate cannot be deleted. Flashpi raises the
+`certificate.deleted` event.
+
+```java
+import ec.com.flashpi.models.Certificate;
+
+Certificate deleted = flashpi.issuers().certificates().delete(issuerId, certificateId);
+System.out.println(deleted.getStatus() + " " + deleted.getDeletedAt()); // DELETED and when
+```
+
+While documents are being signed with it, or while it is still `PROCESSING`, the API answers 409
+`certificate_in_use`: try again in a few minutes. A certificate of the issuer onboarding serves test
+and live (`getAllModes()`): once the issuer has live documents, deleting it needs an `fp_live_` key
+(403 `live_key_required`). A 503 `service_unavailable` means the certificate is already deleted but
+its .p12 still has to be erased: the SDK retries it, and calling `delete` again finishes it.
+Deleting a deleted certificate changes nothing.
 
 ## Options
 

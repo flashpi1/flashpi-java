@@ -23,6 +23,9 @@ public enum CertificateEventType {
   /** {@code certificate.reactivated} */
   CERTIFICATE_REACTIVATED("certificate.reactivated"),
 
+  /** {@code certificate.deleted} */
+  CERTIFICATE_DELETED("certificate.deleted"),
+
   /**
    * A value this version of the SDK does not know: update the SDK to read it. It cannot be sent.
    */

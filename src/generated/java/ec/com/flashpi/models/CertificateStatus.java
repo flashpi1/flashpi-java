@@ -6,7 +6,11 @@ package ec.com.flashpi.models;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** CertificateStatus. A value this version of the SDK does not know reads as UNKNOWN. */
+/**
+ * {@code deleted}: deleted by the customer. Its .p12 and password are gone; the certificate never
+ * signs again and its revocation is not checked anymore. A value this version of the SDK does not
+ * know reads as UNKNOWN.
+ */
 public enum CertificateStatus {
   /** {@code processing} */
   PROCESSING("processing"),
@@ -16,6 +20,9 @@ public enum CertificateStatus {
 
   /** {@code rejected} */
   REJECTED("rejected"),
+
+  /** {@code deleted} */
+  DELETED("deleted"),
 
   /**
    * A value this version of the SDK does not know: update the SDK to read it. It cannot be sent.

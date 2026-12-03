@@ -12,7 +12,8 @@ import java.util.Map;
 /**
  * An issuer's .p12 signing certificate. Flashpi checks the upload asynchronously ({@code
  * processing}, then {@code accepted} or {@code rejected}); the file and its password are never
- * returned. Build one with {@link #builder()}.
+ * returned. A deleted certificate ({@code deleted}) keeps its public data, so the documents it
+ * signed stay explainable, and never signs again. Build one with {@link #builder()}.
  */
 @JsonSerialize(using = ModelSerializer.class)
 @JsonDeserialize(using = ModelDeserializer.class)
@@ -39,6 +40,7 @@ public final class Certificate extends FlashpiModel {
           Types.member("revocation", Types.model(() -> CertificateRevocation.TYPE), false),
           Types.member("rejection", Types.model(() -> CertificateRejection.TYPE), false),
           Types.member("warnings", Types.list(Types.model(() -> CertificateWarning.TYPE)), false),
+          Types.member("deletedAt", Types.DATE_TIME, false),
           Types.member("createdAt", Types.DATE_TIME, false),
           Types.member("updatedAt", Types.DATE_TIME, false));
 
@@ -103,7 +105,9 @@ public final class Certificate extends FlashpiModel {
   }
 
   /**
-   * Required. A value this version of the SDK does not know reads as UNKNOWN.
+   * {@code deleted}: deleted by the customer. Its .p12 and password are gone; the certificate never
+   * signs again and its revocation is not checked anymore. Required. A value this version of the
+   * SDK does not know reads as UNKNOWN.
    *
    * @return the member, or null when it is null or not set
    */
@@ -213,6 +217,15 @@ public final class Certificate extends FlashpiModel {
   }
 
   /**
+   * When it was deleted (status {@code deleted}); null otherwise. Required.
+   *
+   * @return the member, or null when it is null or not set
+   */
+  public OffsetDateTime getDeletedAt() {
+    return (OffsetDateTime) get("deletedAt");
+  }
+
+  /**
    * Required.
    *
    * @return the member, or null when it is null or not set
@@ -280,7 +293,8 @@ public final class Certificate extends FlashpiModel {
     }
 
     /**
-     * Sets status. Null sends null.
+     * {@code deleted}: deleted by the customer. Its .p12 and password are gone; the certificate
+     * never signs again and its revocation is not checked anymore. Null sends null.
      *
      * @param status the value
      * @return this builder
@@ -399,6 +413,16 @@ public final class Certificate extends FlashpiModel {
      */
     public Builder warnings(List<CertificateWarning> warnings) {
       return set("warnings", Types.copyList(warnings));
+    }
+
+    /**
+     * When it was deleted (status {@code deleted}); null otherwise. Null sends null.
+     *
+     * @param deletedAt the value
+     * @return this builder
+     */
+    public Builder deletedAt(OffsetDateTime deletedAt) {
+      return set("deletedAt", deletedAt);
     }
 
     /**

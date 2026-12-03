@@ -9,11 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ec.com.flashpi.exceptions.WebhookVerificationException;
 import ec.com.flashpi.exceptions.WebhookVerificationException.Reason;
+import ec.com.flashpi.models.CertificateEvent;
+import ec.com.flashpi.models.CertificateEventType;
+import ec.com.flashpi.models.CertificateStatus;
 import ec.com.flashpi.models.DocumentEvent;
 import ec.com.flashpi.models.DocumentEventType;
 import ec.com.flashpi.models.Environment;
 import ec.com.flashpi.models.EventThin;
 import ec.com.flashpi.models.EventType;
+import ec.com.flashpi.models.ExportEvent;
+import ec.com.flashpi.models.ExportEventType;
+import ec.com.flashpi.models.ExportStatus;
 import ec.com.flashpi.models.WebhookEndpointVerificationEvent;
 import ec.com.flashpi.models.WebhookEvent;
 import java.nio.charset.StandardCharsets;
@@ -101,6 +107,39 @@ class WebhooksTest {
         assertInstanceOf(
             WebhookEndpointVerificationEvent.class, WEBHOOKS.unwrap(body, headers(body), SECRET));
     assertEquals("abc", event.getData().getChallenge());
+  }
+
+  @Test
+  void unwrapsExportAndCertificateDeletedEvents() throws Exception {
+    String export =
+        "{\"id\":\"ev_3\",\"type\":\"export.completed\",\"environment\":\"live\","
+            + "\"createdAt\":\"2026-12-02T15:05:10Z\",\"data\":"
+            + ExportsTest.COMPLETED
+            + "}";
+    ExportEvent completed =
+        assertInstanceOf(ExportEvent.class, WEBHOOKS.unwrap(export, headers(export), SECRET));
+    assertEquals(ExportEventType.EXPORT_COMPLETED, completed.getType());
+    assertEquals(ExportStatus.COMPLETED, completed.getData().getStatus());
+    assertEquals(Environment.LIVE, completed.getEnvironment());
+
+    String failed =
+        "{\"id\":\"ev_4\",\"type\":\"export.failed\",\"environment\":\"test\","
+            + "\"createdAt\":\"2026-12-02T15:05:10Z\"}";
+    ExportEvent thin =
+        assertInstanceOf(ExportEvent.class, WEBHOOKS.unwrap(failed, headers(failed), SECRET));
+    assertEquals(ExportEventType.EXPORT_FAILED, thin.getType());
+    assertNull(thin.getData());
+
+    String deleted =
+        "{\"id\":\"ev_5\",\"type\":\"certificate.deleted\",\"environment\":\"test\","
+            + "\"createdAt\":\"2026-12-02T16:00:00Z\",\"data\":"
+            + CertificatesTest.DELETED
+            + "}";
+    CertificateEvent certificate =
+        assertInstanceOf(
+            CertificateEvent.class, WEBHOOKS.unwrap(deleted, headers(deleted), SECRET));
+    assertEquals(CertificateEventType.CERTIFICATE_DELETED, certificate.getType());
+    assertEquals(CertificateStatus.DELETED, certificate.getData().getStatus());
   }
 
   @Test

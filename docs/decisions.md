@@ -9,6 +9,31 @@ entry says otherwise. Entries marked as the owner's were taken with the Flashpi 
 others were chosen while porting, after the Python SDK where the owner had not decided, and are
 listed so they can be confirmed or changed before 1.0.
 
+## 2026-12-02: bulk exports and certificate deletion
+
+### The owner's decisions
+
+- **The download link only.** `flashpi.exports().downloadLink(exportId)` returns the API's
+  `ExportDownload` (`url`, `expiresAt`, `filename`) and nothing else: the SDK has no method that
+  fetches the ZIP. The READMEs show how to fetch it from `url` with a plain HTTP client, without the
+  Authorization header (the storage refuses a second kind of authentication, and the API key must
+  never go to it), and that the link lasts 5 minutes: ask for a new one whenever needed.
+- **No wait helper.** The READMEs tell to use the `export.completed` and `export.failed` webhooks
+  or `get()`.
+- **Deleting a certificate returns it**, with status `deleted` and `deletedAt`, as the API does.
+
+### Chosen while porting (to confirm)
+
+- **Names.** `flashpi.exports()` with `create`, `list`, `get` and `downloadLink`;
+  `flashpi.issuers().certificates().delete(issuerId, certificateId)`. The status shared by
+  `Export.status` and the list's filter is the enum `ExportStatus`.
+- **A retried certificate delete answered 404 is a `NotFoundException`.** The engine counts a
+  retried DELETE answered 404 as done (a 204 without data), but the API keeps a deleted certificate
+  and answers it again, so such a 404 means it never existed. Its request opts out of that rule
+  (`RequestSpec.Builder.keepsDeleted()`), so `delete()` never returns null. A 503
+  `service_unavailable` (deleted, its .p12 still to erase) is retried like any 5xx, which finishes
+  the erase.
+
 ## 2026-11-13: the Java SDK
 
 ### The owner's decisions
@@ -134,17 +159,17 @@ listed so they can be confirmed or changed before 1.0.
   `date-time` without an offset is read as UTC.
 - **Enums.** Inline enums with the same values share one Java enum. One found in a single place is
   named after it (schema and member); a shared one needs an entry of `SHARED_ENUMS`, which names it
-  and lists all its places (`Environment`, `DocumentType`, `DocumentStatus`, `EventType`,
-  `EnabledEventType`, `PayloadMode`, `IdType`, `PaymentMethod`, `RideStatus`, `TaxType`,
-  `RimpeRegime`, `WebhookDeliveryStatus`), so a contract change that would share, split or rename
-  a public enum fails the generation instead. Constants are the values in upper snake case; `*` is
-  `ALL` and a number gets its member as prefix (`RATE_15`). `UNKNOWN` cannot be sent
+  and lists all its places (`Environment`, `DocumentType`, `DocumentStatus`, `ExportStatus`,
+  `EventType`, `EnabledEventType`, `PayloadMode`, `IdType`, `PaymentMethod`, `RideStatus`,
+  `TaxType`, `RimpeRegime`, `WebhookDeliveryStatus`), so a contract change that would share, split
+  or rename a public enum fails the generation instead. Constants are the values in upper snake
+  case; `*` is `ALL` and a number gets its member as prefix (`RATE_15`). `UNKNOWN` cannot be sent
   (`IllegalArgumentException`); an enum whose own values include `unknown`
   (`IssuerOnboardingSriProfileRimpeRegime`) uses that constant for unknown values too. A model
   keeps the value as it came, so an `UNKNOWN` is written back as the API sent it. `Language` is
   an enum (`EN`, `ES`).
-- **Unions.** `Event` is an interface of `DocumentEvent`, `CertificateEvent` and `AccountEvent`;
-  `WebhookEvent`, the SDK's own (Python's hand-written type), adds
+- **Unions.** `Event` is an interface of `DocumentEvent`, `CertificateEvent`, `AccountEvent` and
+  `ExportEvent`; `WebhookEvent`, the SDK's own (Python's hand-written type), adds
   `WebhookEndpointVerificationEvent`. An event of a type this version does not know, or without
   a type, is read as an `EventThin`. Both interfaces declare the getters all their classes share
   (`getId()`, `getEnvironment()`, `getCreatedAt()`). A thin webhook is read as its class with

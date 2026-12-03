@@ -74,7 +74,8 @@ public final class OpenApi {
           "Environment",
           "AccountEmailSending.environment AccountEvent.environment Certificate.environment"
               + " CertificateEvent.environment Document.environment DocumentEvent.environment"
-              + " EventThin.environment ProblemDetails.environment WebhookEndpoint.environment"
+              + " EventThin.environment Export.environment ExportEvent.environment"
+              + " ProblemDetails.environment WebhookEndpoint.environment"
               + " WebhookEndpointVerificationEvent.environment",
           "EnabledEventType",
           "CreateWebhookEndpoint.enabledEvents[] UpdateWebhookEndpoint.enabledEvents[]"
@@ -87,6 +88,8 @@ public final class OpenApi {
           "Document.type WaybillSupportingDocument.type documentsList?type",
           "DocumentStatus",
           "Document.status ProblemDetails.documentStatus documentsList?status",
+          "ExportStatus",
+          "Export.status exportsList?status",
           "IdType",
           "DocumentParty.idType WaybillCarrier.idType WithheldSubject.idType",
           "PaymentMethod",
