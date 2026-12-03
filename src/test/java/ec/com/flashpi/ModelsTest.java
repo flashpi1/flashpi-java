@@ -41,6 +41,8 @@ import ec.com.flashpi.models.StatusStatus;
 import ec.com.flashpi.models.UpdateIssuer;
 import ec.com.flashpi.models.UpdateWebhookEndpoint;
 import ec.com.flashpi.models.WebhookEndpointSecret;
+import ec.com.flashpi.models.Withholding;
+import ec.com.flashpi.models.WithholdingTax;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
@@ -257,6 +259,21 @@ class ModelsTest {
   }
 
   @Test
+  void anIncomeTaxWithholdingMayLeaveItsRateOut() throws Exception {
+    // A code with one percentage in the Catálogo ATS takes it when the request leaves rate out.
+    Withholding line =
+        Withholding.builder()
+            .tax(WithholdingTax.INCOME_TAX)
+            .code("312")
+            .taxableBase("1000.00")
+            .build();
+    assertEquals(
+        "{\"tax\":\"income_tax\",\"code\":\"312\",\"taxableBase\":\"1000.00\"}",
+        MAPPER.writeValueAsString(line));
+    assertFalse(line.has("rate"));
+  }
+
+  @Test
   void keepsMembersThisVersionDoesNotKnow() throws Exception {
     String json =
         "{\"id\":\"ev\",\"type\":\"account.email_paused\",\"future\":{\"a\":[1,2.5,true,null,\"x\"]},\"big\":12345678901234}";
@@ -367,6 +384,24 @@ class ModelsTest {
     assertEquals(ErrorCode.EXPORT_IN_PROGRESS, ErrorCode.fromValue("export_in_progress"));
     assertEquals(ErrorCode.EXPORT_NOT_READY, ErrorCode.fromValue("export_not_ready"));
     assertEquals(ErrorCode.EXPORT_EXPIRED, ErrorCode.fromValue("export_expired"));
+    // The SRI rules checked at issue: no certificate that can sign, and the credit note checks.
+    assertEquals(ErrorCode.CERTIFICATE_REQUIRED, ErrorCode.fromValue("certificate_required"));
+    assertEquals(ErrorCode.CERTIFICATE_EXPIRED, ErrorCode.fromValue("certificate_expired"));
+    assertEquals(
+        ErrorCode.CERTIFICATE_NOT_YET_VALID, ErrorCode.fromValue("certificate_not_yet_valid"));
+    assertEquals(ErrorCode.CERTIFICATE_BLOCKED, ErrorCode.fromValue("certificate_blocked"));
+    assertEquals(ErrorCode.CERTIFICATE_REVOKED, ErrorCode.fromValue("certificate_revoked"));
+    assertEquals(
+        FieldErrorCode.FINAL_CONSUMER_LIMIT_EXCEEDED,
+        FieldErrorCode.fromValue("final_consumer_limit_exceeded"));
+    assertEquals(FieldErrorCode.DATE_MISMATCH, FieldErrorCode.fromValue("date_mismatch"));
+    assertEquals(
+        FieldErrorCode.MODIFIED_DOCUMENT_NOT_AUTHORIZED,
+        FieldErrorCode.fromValue("modified_document_not_authorized"));
+    assertEquals(
+        FieldErrorCode.FINAL_CONSUMER_INVOICE, FieldErrorCode.fromValue("final_consumer_invoice"));
+    assertEquals(
+        FieldErrorCode.CREDIT_EXCEEDS_INVOICE, FieldErrorCode.fromValue("credit_exceeds_invoice"));
     for (DocumentFailureCode code :
         List.of(
             DocumentFailureCode.CERTIFICATE_RUC_MISMATCH,
