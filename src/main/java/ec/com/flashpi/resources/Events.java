@@ -11,7 +11,7 @@ import ec.com.flashpi.internal.RequestSpec;
 import ec.com.flashpi.models.Event;
 import ec.com.flashpi.models.EventsListParams;
 
-/** Events: what happened to documents, certificates and email sending, newest first. */
+/** Events: what happened to documents, certificates, email sending and exports, newest first. */
 public final class Events extends Resource {
   private final WithResponse withResponse = new WithResponse(this);
 
