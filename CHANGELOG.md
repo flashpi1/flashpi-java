@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/flashpi1/flashpi-java/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Bug fixes
+
+* **models:** add the error codes of the SRI rules checked at issue ([5945328](https://github.com/flashpi1/flashpi-java/commit/5945328324f5e67e43a3bde8efa1058a4a50bb28))
+* **models:** the error codes of the SRI rules checked at issue ([1341823](https://github.com/flashpi1/flashpi-java/commit/1341823bd90820dddb7ff2628155519d7d105583))
+
 ## [0.3.0](https://github.com/flashpi1/flashpi-java/compare/v0.2.3...v0.3.0) (2026-12-03)
 
 
