@@ -33,6 +33,7 @@ final class ModelRegistry {
           "certificate.blocked", Types.model(() -> CertificateEvent.TYPE),
           "certificate.revoked", Types.model(() -> CertificateEvent.TYPE),
           "certificate.reactivated", Types.model(() -> CertificateEvent.TYPE),
+          "certificate.deleted", Types.model(() -> CertificateEvent.TYPE),
           "document.ride.generated", Types.model(() -> DocumentEvent.TYPE),
           "document.ride.failed", Types.model(() -> DocumentEvent.TYPE),
           "document.email.sent", Types.model(() -> DocumentEvent.TYPE),
@@ -41,7 +42,9 @@ final class ModelRegistry {
           "document.email.complained", Types.model(() -> DocumentEvent.TYPE),
           "document.email.failed", Types.model(() -> DocumentEvent.TYPE),
           "account.email_paused", Types.model(() -> AccountEvent.TYPE),
-          "account.email_resumed", Types.model(() -> AccountEvent.TYPE));
+          "account.email_resumed", Types.model(() -> AccountEvent.TYPE),
+          "export.completed", Types.model(() -> ExportEvent.TYPE),
+          "export.failed", Types.model(() -> ExportEvent.TYPE));
 
   static final ValueType WEBHOOK_EVENT =
       Types.union(
@@ -65,6 +68,7 @@ final class ModelRegistry {
           "certificate.blocked", Types.model(() -> CertificateEvent.TYPE),
           "certificate.revoked", Types.model(() -> CertificateEvent.TYPE),
           "certificate.reactivated", Types.model(() -> CertificateEvent.TYPE),
+          "certificate.deleted", Types.model(() -> CertificateEvent.TYPE),
           "document.ride.generated", Types.model(() -> DocumentEvent.TYPE),
           "document.ride.failed", Types.model(() -> DocumentEvent.TYPE),
           "document.email.sent", Types.model(() -> DocumentEvent.TYPE),
@@ -74,6 +78,8 @@ final class ModelRegistry {
           "document.email.failed", Types.model(() -> DocumentEvent.TYPE),
           "account.email_paused", Types.model(() -> AccountEvent.TYPE),
           "account.email_resumed", Types.model(() -> AccountEvent.TYPE),
+          "export.completed", Types.model(() -> ExportEvent.TYPE),
+          "export.failed", Types.model(() -> ExportEvent.TYPE),
           "webhook_endpoint.verification", Types.model(() -> WebhookEndpointVerificationEvent.TYPE));
 
   static {
@@ -93,6 +99,7 @@ final class ModelRegistry {
     TYPES.put(CreateDebitNote.class, () -> Types.model(() -> CreateDebitNote.TYPE));
     TYPES.put(CreateEmissionPoint.class, () -> Types.model(() -> CreateEmissionPoint.TYPE));
     TYPES.put(CreateEstablishment.class, () -> Types.model(() -> CreateEstablishment.TYPE));
+    TYPES.put(CreateExport.class, () -> Types.model(() -> CreateExport.TYPE));
     TYPES.put(CreateInvoice.class, () -> Types.model(() -> CreateInvoice.TYPE));
     TYPES.put(CreateIssuer.class, () -> Types.model(() -> CreateIssuer.TYPE));
     TYPES.put(CreatePurchaseSettlement.class, () -> Types.model(() -> CreatePurchaseSettlement.TYPE));
@@ -129,6 +136,11 @@ final class ModelRegistry {
     TYPES.put(EventList.class, () -> Types.model(() -> EventList.TYPE));
     TYPES.put(EventThin.class, () -> Types.model(() -> EventThin.TYPE));
     TYPES.put(EventsListParams.class, () -> Types.model(() -> EventsListParams.TYPE));
+    TYPES.put(Export.class, () -> Types.model(() -> Export.TYPE));
+    TYPES.put(ExportDownload.class, () -> Types.model(() -> ExportDownload.TYPE));
+    TYPES.put(ExportEvent.class, () -> Types.model(() -> ExportEvent.TYPE));
+    TYPES.put(ExportList.class, () -> Types.model(() -> ExportList.TYPE));
+    TYPES.put(ExportsListParams.class, () -> Types.model(() -> ExportsListParams.TYPE));
     TYPES.put(FieldError.class, () -> Types.model(() -> FieldError.TYPE));
     TYPES.put(Issuer.class, () -> Types.model(() -> Issuer.TYPE));
     TYPES.put(IssuerBranding.class, () -> Types.model(() -> IssuerBranding.TYPE));

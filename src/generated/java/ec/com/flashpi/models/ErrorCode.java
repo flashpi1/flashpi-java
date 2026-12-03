@@ -93,6 +93,9 @@ public enum ErrorCode {
   /** {@code resource_in_use} */
   RESOURCE_IN_USE("resource_in_use"),
 
+  /** {@code certificate_in_use} */
+  CERTIFICATE_IN_USE("certificate_in_use"),
+
   /** {@code issuer_onboarding_not_ready} */
   ISSUER_ONBOARDING_NOT_READY("issuer_onboarding_not_ready"),
 
@@ -146,6 +149,15 @@ public enum ErrorCode {
 
   /** {@code platform_email_limit_reached} */
   PLATFORM_EMAIL_LIMIT_REACHED("platform_email_limit_reached"),
+
+  /** {@code export_in_progress} */
+  EXPORT_IN_PROGRESS("export_in_progress"),
+
+  /** {@code export_not_ready} */
+  EXPORT_NOT_READY("export_not_ready"),
+
+  /** {@code export_expired} */
+  EXPORT_EXPIRED("export_expired"),
 
   /** {@code webhook_endpoint_disabled} */
   WEBHOOK_ENDPOINT_DISABLED("webhook_endpoint_disabled"),

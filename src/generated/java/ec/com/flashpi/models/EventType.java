@@ -59,6 +59,9 @@ public enum EventType {
   /** {@code certificate.reactivated} */
   CERTIFICATE_REACTIVATED("certificate.reactivated"),
 
+  /** {@code certificate.deleted} */
+  CERTIFICATE_DELETED("certificate.deleted"),
+
   /** {@code document.ride.generated} */
   DOCUMENT_RIDE_GENERATED("document.ride.generated"),
 
@@ -85,6 +88,12 @@ public enum EventType {
 
   /** {@code account.email_resumed} */
   ACCOUNT_EMAIL_RESUMED("account.email_resumed"),
+
+  /** {@code export.completed} */
+  EXPORT_COMPLETED("export.completed"),
+
+  /** {@code export.failed} */
+  EXPORT_FAILED("export.failed"),
 
   /**
    * A value this version of the SDK does not know: update the SDK to read it. It cannot be sent.

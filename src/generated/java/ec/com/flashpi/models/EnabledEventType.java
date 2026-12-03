@@ -59,6 +59,9 @@ public enum EnabledEventType {
   /** {@code certificate.reactivated} */
   CERTIFICATE_REACTIVATED("certificate.reactivated"),
 
+  /** {@code certificate.deleted} */
+  CERTIFICATE_DELETED("certificate.deleted"),
+
   /** {@code document.ride.generated} */
   DOCUMENT_RIDE_GENERATED("document.ride.generated"),
 
@@ -85,6 +88,12 @@ public enum EnabledEventType {
 
   /** {@code account.email_resumed} */
   ACCOUNT_EMAIL_RESUMED("account.email_resumed"),
+
+  /** {@code export.completed} */
+  EXPORT_COMPLETED("export.completed"),
+
+  /** {@code export.failed} */
+  EXPORT_FAILED("export.failed"),
 
   /** <code>&#42;</code> */
   ALL("*"),

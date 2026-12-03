@@ -77,7 +77,8 @@ public final class IssuerOnboardingPrefill extends FlashpiModel {
   }
 
   /**
-   * Required.
+   * The SRI's head office address, else the address the certificate states (with its city), when
+   * the SRI gives none. Required.
    *
    * @return the member, or null when it is null or not set
    */
@@ -131,7 +132,8 @@ public final class IssuerOnboardingPrefill extends FlashpiModel {
     }
 
     /**
-     * Sets headOfficeAddress. Null sends null.
+     * The SRI's head office address, else the address the certificate states (with its city), when
+     * the SRI gives none. Null sends null.
      *
      * @param headOfficeAddress the value
      * @return this builder
