@@ -139,6 +139,56 @@ public final class Certificates extends Resource {
   }
 
   /**
+   * Deletes a certificate: its .p12 and password are erased at once, and it never signs again
+   * (documents created afterwards fail with {@code certificate_required} until another certificate
+   * is accepted). Its public data stays, so it is returned with status {@code deleted} and its
+   * {@code deletedAt}; deleting a deleted certificate changes nothing (event {@code
+   * certificate.deleted}).
+   *
+   * <p>409 {@code certificate_in_use} while documents are being signed with it or while it is still
+   * {@code processing}: try again in a few minutes. 403 {@code live_key_required} for a test key
+   * deleting a certificate of an issuer onboarding (both modes) once the issuer has live documents.
+   * 503 {@code service_unavailable} when it was deleted but its .p12 could not be erased yet: the
+   * SDK retries it, and deleting it again finishes it.
+   *
+   * @param issuerId the issuer's id
+   * @param certificateId the certificate's id
+   * @return the certificate, with status {@code deleted}
+   */
+  public Certificate delete(String issuerId, String certificateId) {
+    return delete(issuerId, certificateId, null);
+  }
+
+  /**
+   * Deletes a certificate: its .p12 and password are erased at once, and it never signs again
+   * (documents created afterwards fail with {@code certificate_required} until another certificate
+   * is accepted). Its public data stays, so it is returned with status {@code deleted} and its
+   * {@code deletedAt}; deleting a deleted certificate changes nothing (event {@code
+   * certificate.deleted}).
+   *
+   * <p>409 {@code certificate_in_use} while documents are being signed with it or while it is still
+   * {@code processing}: try again in a few minutes. 403 {@code live_key_required} for a test key
+   * deleting a certificate of an issuer onboarding (both modes) once the issuer has live documents.
+   * 503 {@code service_unavailable} when it was deleted but its .p12 could not be erased yet: the
+   * SDK retries it, and deleting it again finishes it.
+   *
+   * @param issuerId the issuer's id
+   * @param certificateId the certificate's id
+   * @param options the call's options, or null
+   * @return the certificate, with status {@code deleted}
+   */
+  public Certificate delete(String issuerId, String certificateId, RequestOptions options) {
+    return request(
+        RequestSpec.of(
+                "DELETE",
+                Paths.of("/v1/issuers/{}/certificates/{}", issuerId, certificateId),
+                Readers.json(Certificate.class))
+            .keepsDeleted()
+            .options(options)
+            .build());
+  }
+
+  /**
    * The same methods, returning the HTTP response and request id with the data.
    *
    * @return the view
@@ -235,6 +285,30 @@ public final class Certificates extends Resource {
     public ApiResponse<Certificate> get(
         String issuerId, String certificateId, RequestOptions options) {
       return Capture.run(() -> certificates.get(issuerId, certificateId, options));
+    }
+
+    /**
+     * See {@link Certificates#delete(String, String)}.
+     *
+     * @param issuerId the issuer's id
+     * @param certificateId the certificate's id
+     * @return the certificate and the response
+     */
+    public ApiResponse<Certificate> delete(String issuerId, String certificateId) {
+      return Capture.run(() -> certificates.delete(issuerId, certificateId));
+    }
+
+    /**
+     * See {@link Certificates#delete(String, String, RequestOptions)}.
+     *
+     * @param issuerId the issuer's id
+     * @param certificateId the certificate's id
+     * @param options the call's options, or null
+     * @return the certificate and the response
+     */
+    public ApiResponse<Certificate> delete(
+        String issuerId, String certificateId, RequestOptions options) {
+      return Capture.run(() -> certificates.delete(issuerId, certificateId, options));
     }
   }
 }

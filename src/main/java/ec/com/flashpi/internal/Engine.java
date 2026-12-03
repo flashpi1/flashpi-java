@@ -163,8 +163,9 @@ public final class Engine {
         if (documentId != null) {
           return recoverDocument(spec, call, documentId);
         }
-        // A DELETE retried after a lost answer finds the resource already gone.
-        if (spec.method.equals("DELETE") && error.getStatus() == 404) {
+        // A DELETE retried after a lost answer finds the resource already gone (unless the API
+        // keeps deleted resources: then it would have answered the resource again).
+        if (spec.method.equals("DELETE") && !spec.keepsDeleted && error.getStatus() == 404) {
           return deleted(error);
         }
         // This call's earlier attempt is still running on the API (a sync issue whose answer was

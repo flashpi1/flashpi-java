@@ -164,8 +164,9 @@ public final class Issuers extends Resource {
 
   /**
    * Deletes an issuer that has no documents and no certificates, with its establishments, emission
-   * points and issuer-scoped API keys. Otherwise 409 {@code resource_in_use}: certificates cannot
-   * be deleted, so an issuer that ever had a .p12 (one from {@code issuerOnboardings()} too) stays.
+   * points and issuer-scoped API keys. Otherwise 409 {@code resource_in_use}: a deleted certificate
+   * keeps its public data, so an issuer that ever had a .p12 (one from {@code issuerOnboardings()}
+   * too) stays.
    *
    * @param issuerId the issuer's id
    */
@@ -175,8 +176,9 @@ public final class Issuers extends Resource {
 
   /**
    * Deletes an issuer that has no documents and no certificates, with its establishments, emission
-   * points and issuer-scoped API keys. Otherwise 409 {@code resource_in_use}: certificates cannot
-   * be deleted, so an issuer that ever had a .p12 (one from {@code issuerOnboardings()} too) stays.
+   * points and issuer-scoped API keys. Otherwise 409 {@code resource_in_use}: a deleted certificate
+   * keeps its public data, so an issuer that ever had a .p12 (one from {@code issuerOnboardings()}
+   * too) stays.
    *
    * @param issuerId the issuer's id
    * @param options the call's options, or null
