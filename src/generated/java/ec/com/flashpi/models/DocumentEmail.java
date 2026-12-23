@@ -57,9 +57,10 @@ public final class DocumentEmail extends FlashpiModel {
   }
 
   /**
-   * {@code not_requested} (opted out), {@code skipped} (no recipient), {@code queued} (sent once
-   * authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code complained} or
-   * {@code failed}. Required. A value this version of the SDK does not know reads as UNKNOWN.
+   * {@code not_requested} (nobody asked for it), {@code skipped} (no recipient), {@code queued}
+   * (sent once authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code
+   * complained} or {@code failed}. Required. A value this version of the SDK does not know reads as
+   * UNKNOWN.
    *
    * @return the member, or null when it is null or not set
    */
@@ -105,9 +106,9 @@ public final class DocumentEmail extends FlashpiModel {
     }
 
     /**
-     * {@code not_requested} (opted out), {@code skipped} (no recipient), {@code queued} (sent once
-     * authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code complained} or
-     * {@code failed}. Null sends null.
+     * {@code not_requested} (nobody asked for it), {@code skipped} (no recipient), {@code queued}
+     * (sent once authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code
+     * complained} or {@code failed}. Null sends null.
      *
      * @param status the value
      * @return this builder

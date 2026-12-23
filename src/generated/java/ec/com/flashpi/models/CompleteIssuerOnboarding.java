@@ -109,7 +109,7 @@ public final class CompleteIssuerOnboarding extends FlashpiModel {
   }
 
   /**
-   * As in POST /v1/issuers. Default: {@code true}.
+   * As in POST /v1/issuers. Default: {@code false}.
    *
    * @return the member, or null when it is null or not set
    */
@@ -187,7 +187,7 @@ public final class CompleteIssuerOnboarding extends FlashpiModel {
     }
 
     /**
-     * As in POST /v1/issuers. Default: {@code true}. Null sends null.
+     * As in POST /v1/issuers. Default: {@code false}. Null sends null.
      *
      * @param sendEmailByDefault the value
      * @return this builder

@@ -7,9 +7,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 /**
- * {@code not_requested} (opted out), {@code skipped} (no recipient), {@code queued} (sent once
- * authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code complained} or {@code
- * failed}. A value this version of the SDK does not know reads as UNKNOWN.
+ * {@code not_requested} (nobody asked for it), {@code skipped} (no recipient), {@code queued} (sent
+ * once authorized), then {@code sent}, {@code delivered}, {@code bounced}, {@code complained} or
+ * {@code failed}. A value this version of the SDK does not know reads as UNKNOWN.
  */
 public enum DocumentEmailStatus {
   /** {@code not_requested} */
