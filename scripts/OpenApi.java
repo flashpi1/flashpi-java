@@ -73,10 +73,10 @@ public final class OpenApi {
       orderedMap(
           "Environment",
           "AccountEmailSending.environment AccountEvent.environment Certificate.environment"
-              + " CertificateEvent.environment Document.environment DocumentEvent.environment"
-              + " EventThin.environment Export.environment ExportEvent.environment"
-              + " ProblemDetails.environment WebhookEndpoint.environment"
-              + " WebhookEndpointVerificationEvent.environment",
+              + " CertificateEvent.environment CertificateUploadLink.environment"
+              + " Document.environment DocumentEvent.environment EventThin.environment"
+              + " Export.environment ExportEvent.environment ProblemDetails.environment"
+              + " WebhookEndpoint.environment WebhookEndpointVerificationEvent.environment",
           "EnabledEventType",
           "CreateWebhookEndpoint.enabledEvents[] UpdateWebhookEndpoint.enabledEvents[]"
               + " WebhookEndpoint.enabledEvents[]",

@@ -21,6 +21,7 @@ import java.util.Objects;
 public final class Issuers extends Resource {
   private final Establishments establishments;
   private final Certificates certificates;
+  private final CertificateUploadLinks certificateUploadLinks;
   private final WithResponse withResponse = new WithResponse(this);
 
   /**
@@ -32,6 +33,7 @@ public final class Issuers extends Resource {
     super(engine);
     this.establishments = new Establishments(engine);
     this.certificates = new Certificates(engine);
+    this.certificateUploadLinks = new CertificateUploadLinks(engine);
   }
 
   /**
@@ -50,6 +52,15 @@ public final class Issuers extends Resource {
    */
   public Certificates certificates() {
     return certificates;
+  }
+
+  /**
+   * Links that let the holder of an issuer's signature upload it on a Flashpi page.
+   *
+   * @return the resource
+   */
+  public CertificateUploadLinks certificateUploadLinks() {
+    return certificateUploadLinks;
   }
 
   /**

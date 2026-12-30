@@ -115,8 +115,8 @@ public final class Issuer extends FlashpiModel {
 
   /**
    * Default of a document request's {@code options.sendEmail}: true emails every authorized
-   * document (RIDE PDF and XML) to its buyer, false opts the issuer out. A request that sets {@code
-   * options.sendEmail} decides for itself. Required.
+   * document (RIDE PDF and XML) to its buyer, false emails only the documents whose request asks
+   * for it. A request that sets {@code options.sendEmail} decides for itself. Required.
    *
    * @return the member, or null when it is null or not set
    */
@@ -220,8 +220,8 @@ public final class Issuer extends FlashpiModel {
 
     /**
      * Default of a document request's {@code options.sendEmail}: true emails every authorized
-     * document (RIDE PDF and XML) to its buyer, false opts the issuer out. A request that sets
-     * {@code options.sendEmail} decides for itself. Null sends null.
+     * document (RIDE PDF and XML) to its buyer, false emails only the documents whose request asks
+     * for it. A request that sets {@code options.sendEmail} decides for itself. Null sends null.
      *
      * @param sendEmailByDefault the value
      * @return this builder

@@ -5,7 +5,7 @@ Ecuador, para Java y Kotlin.
 
 [English](https://github.com/flashpi1/flashpi-java/blob/main/README.en.md)
 
-- Las 50 operaciones de la API: los seis comprobantes, documentos (XML, RIDE en PDF, correo),
+- Las 54 operaciones de la API: los seis comprobantes, documentos (XML, RIDE en PDF, correo),
   exportaciones de comprobantes en un ZIP, emisores con establecimientos, puntos de emisión y
   certificados .p12, webhooks y eventos.
 - Modelos generados del documento OpenAPI de la API, con getters tipados y builders
@@ -470,11 +470,11 @@ listas de textos.
 
 Guarda el `getId()` del evento y descarta los repetidos: un evento puede llegar más de una vez.
 Durante una rotación del secreto, Flashpi firma con el nuevo y el anterior, así que cualquiera de
-los dos sirve. Los eventos de certificados (también `certificate.deleted`) llegan como
-`CertificateEvent` y los de exportaciones (`export.completed`, `export.failed`) como
-`ExportEvent`. Un evento de un tipo que esta versión del SDK aún no conoce llega como
-`EventThin`. Si el endpoint usa el modo `thin` (sin `data`), pide el evento completo con
-`flashpi.events().get(event.getId())`.
+los dos sirve. Los eventos de certificados (también `certificate.deleted`,
+`certificate.expiring` y `certificate.expired`) llegan como `CertificateEvent` y los de
+exportaciones (`export.completed`, `export.failed`) como `ExportEvent`. Un evento de un tipo que
+esta versión del SDK aún no conoce llega como `EventThin`. Si el endpoint usa el modo `thin` (sin
+`data`), pide el evento completo con `flashpi.events().get(event.getId())`.
 
 ## Emisores y certificados
 
@@ -570,6 +570,28 @@ Para **renovar la firma** de un emisor, para pruebas y producción a la vez, rep
 flujo con el .p12 nuevo: Flashpi reconoce el RUC (`getExistingIssuer()`) y `complete()` sin datos
 agrega el certificado. En cambio, `flashpi.issuers().certificates().upload(issuerId, upload)`
 sube un certificado solo para el modo de la clave que usas (pruebas o producción).
+
+Para **pedirle la firma a su titular** (un trabajador, un cliente) sin que el .p12 ni la contraseña
+pasen por tus servidores, crea un enlace del emisor y compártelo:
+
+```java
+import ec.com.flashpi.models.CertificateUploadLink;
+
+CertificateUploadLink link = flashpi.issuers().certificateUploadLinks().create(issuerId);
+System.out.println(link.getUrl()); // compártelo: solo viene en esta respuesta
+```
+
+Esa persona sube su firma en una página de Flashpi, sin crear un usuario, y acepta una autorización
+que puedes leer después en `getAuthorization()`. El enlace dura 7 días, sirve para una firma del
+RUC de ese emisor, en el modo de tu clave, y crear otro anula el anterior. Flashpi no guarda la
+dirección: `getUrl()` es null en `get()` y `list()`, y también si se perdió la respuesta y el SDK
+reintentó. En ese caso, crea otro enlace. `certificateUploadLinks().get(issuerId, linkId)` te dice
+en qué estado va, y `revoke(issuerId, linkId)` lo anula. Cuando se acepta la firma recibes
+`certificate.verified` o `certificate.pending`.
+
+Flashpi te avisa antes de que **venza una firma**: el evento `certificate.expiring` llega 30 y 7
+días antes, y `certificate.expired` cuando vence. `getData().getValidUntil()` es la fecha. No hay
+aviso si el emisor ya tiene otra firma que dura más.
 
 Un certificado aceptado trae en `getWarnings()` lo que conviene corregir aunque no le impide
 firmar: un certificado de pruebas que no es del RUC del emisor se acepta con `ruc_mismatch` y

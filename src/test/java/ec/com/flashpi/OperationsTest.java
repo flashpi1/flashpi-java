@@ -82,6 +82,11 @@ class OperationsTest {
     calls.put("certificatesList", f -> f.issuers().certificates().list(A));
     calls.put("certificatesGet", f -> f.issuers().certificates().get(A, B));
     calls.put("certificatesDelete", f -> f.issuers().certificates().delete(A, B));
+    calls.put("certificateUploadLinksCreate", f -> f.issuers().certificateUploadLinks().create(A));
+    calls.put("certificateUploadLinksList", f -> f.issuers().certificateUploadLinks().list(A));
+    calls.put("certificateUploadLinksGet", f -> f.issuers().certificateUploadLinks().get(A, B));
+    calls.put(
+        "certificateUploadLinksRevoke", f -> f.issuers().certificateUploadLinks().revoke(A, B));
     calls.put("issuerOnboardingsCreate", f -> f.issuerOnboardings().create(UPLOAD));
     calls.put("issuerOnboardingsGet", f -> f.issuerOnboardings().get(A));
     calls.put("issuerOnboardingsComplete", f -> f.issuerOnboardings().complete(A));
@@ -148,7 +153,7 @@ class OperationsTest {
   @Test
   void everyOperationOfTheContractHasExactlyOneCall() throws Exception {
     Map<String, String[]> operations = operations();
-    assertEquals(50, operations.size());
+    assertEquals(54, operations.size());
     assertEquals(new TreeSet<>(operations.keySet()), new TreeSet<>(calls().keySet()));
   }
 
@@ -291,6 +296,7 @@ class OperationsTest {
                 flashpi.issuers().establishments(),
                 flashpi.issuers().establishments().emissionPoints(),
                 flashpi.issuers().certificates(),
+                flashpi.issuers().certificateUploadLinks(),
                 flashpi.issuerOnboardings(),
                 flashpi.webhookEndpoints(),
                 flashpi.webhookEndpoints().deliveries(),
@@ -315,7 +321,7 @@ class OperationsTest {
       }
       assertNotNull(view);
     }
-    assertEquals(111, checked);
+    assertEquals(120, checked);
     assertTrue(DocumentIssuer.class.isAssignableFrom(flashpi.invoices().getClass()));
   }
 
@@ -346,6 +352,7 @@ class OperationsTest {
             flashpi.issuers().establishments(),
             flashpi.issuers().establishments().emissionPoints(),
             flashpi.issuers().certificates(),
+            flashpi.issuers().certificateUploadLinks(),
             flashpi.issuerOnboardings(),
             flashpi.webhookEndpoints(),
             flashpi.webhookEndpoints().deliveries(),
@@ -395,7 +402,7 @@ class OperationsTest {
       }
     }
     assertEquals(http.requests.size(), calls);
-    assertEquals(111, calls);
+    assertEquals(120, calls);
   }
 
   private static Set<String> signatures(Class<?> type) {
