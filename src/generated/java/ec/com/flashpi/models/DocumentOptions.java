@@ -46,7 +46,7 @@ public final class DocumentOptions extends FlashpiModel {
 
   /**
    * Email the authorized document (PDF and XML) to the counterparty, when it has an email address.
-   * Defaults to the issuer's {@code sendEmailByDefault} (true unless the issuer opted out).
+   * Defaults to the issuer's {@code sendEmailByDefault} (false unless the issuer turned it on).
    *
    * @return the member, or null when it is null or not set
    */
@@ -84,8 +84,8 @@ public final class DocumentOptions extends FlashpiModel {
 
     /**
      * Email the authorized document (PDF and XML) to the counterparty, when it has an email
-     * address. Defaults to the issuer's {@code sendEmailByDefault} (true unless the issuer opted
-     * out). Null sends null.
+     * address. Defaults to the issuer's {@code sendEmailByDefault} (false unless the issuer turned
+     * it on). Null sends null.
      *
      * @param sendEmail the value
      * @return this builder

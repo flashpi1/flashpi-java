@@ -62,6 +62,12 @@ public enum EnabledEventType {
   /** {@code certificate.deleted} */
   CERTIFICATE_DELETED("certificate.deleted"),
 
+  /** {@code certificate.expiring} */
+  CERTIFICATE_EXPIRING("certificate.expiring"),
+
+  /** {@code certificate.expired} */
+  CERTIFICATE_EXPIRED("certificate.expired"),
+
   /** {@code document.ride.generated} */
   DOCUMENT_RIDE_GENERATED("document.ride.generated"),
 
