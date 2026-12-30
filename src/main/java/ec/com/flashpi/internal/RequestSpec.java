@@ -195,9 +195,9 @@ public final class RequestSpec<T> {
     }
 
     /**
-     * For a DELETE that answers the deleted resource, which the API keeps (a certificate): deleting
-     * it again answers it again, so a retry answered 404 means it never existed, and stays a {@code
-     * NotFoundException} instead of counting as done.
+     * For a DELETE that answers the deleted resource, which the API keeps (a certificate, or a link
+     * to upload one): deleting it again answers it again, so a retry answered 404 means it never
+     * existed, and stays a {@code NotFoundException} instead of counting as done.
      *
      * @return this builder
      */

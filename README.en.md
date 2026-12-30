@@ -5,7 +5,7 @@ SRI, for Java and Kotlin.
 
 [Español](https://github.com/flashpi1/flashpi-java/blob/main/README.md)
 
-- The API's 50 operations: the six document types, documents (XML, RIDE PDF, email), document
+- The API's 54 operations: the six document types, documents (XML, RIDE PDF, email), document
   exports in a ZIP, issuers with their establishments, emission points and .p12 certificates,
   webhooks and events.
 - Models generated from the API's OpenAPI document, with typed getters and builders
@@ -465,10 +465,11 @@ With a servlet, pass the headers as `request::getHeader`:
 
 Keep the event's `getId()` and drop repeats: an event can arrive more than once. During a secret
 rotation Flashpi signs with the new secret and the previous one, so either works. Certificate
-events (`certificate.deleted` too) arrive as `CertificateEvent` and export events
-(`export.completed`, `export.failed`) as `ExportEvent`. An event of a
-type this version of the SDK does not know yet arrives as an `EventThin`. If the endpoint uses
-the `thin` mode (no `data`), fetch the whole event with `flashpi.events().get(event.getId())`.
+events (`certificate.deleted`, `certificate.expiring` and `certificate.expired` too) arrive as
+`CertificateEvent` and export events (`export.completed`, `export.failed`) as `ExportEvent`. An
+event of a type this version of the SDK does not know yet arrives as an `EventThin`. If the endpoint
+uses the `thin` mode (no `data`), fetch the whole event with
+`flashpi.events().get(event.getId())`.
 
 ## Issuers and certificates
 
@@ -563,6 +564,28 @@ To **renew an issuer's signature**, for test and live at once, run the same flow
 .p12: Flashpi recognizes the RUC (`getExistingIssuer()`) and `complete()` without a body adds the
 certificate. `flashpi.issuers().certificates().upload(issuerId, upload)` instead uploads a
 certificate only for the mode of the key you use (test or live).
+
+To **ask the holder for the signature** (a worker, a customer) without the .p12 or its password
+going through your servers, create a link for the issuer and share it:
+
+```java
+import ec.com.flashpi.models.CertificateUploadLink;
+
+CertificateUploadLink link = flashpi.issuers().certificateUploadLinks().create(issuerId);
+System.out.println(link.getUrl()); // share it: only this response has it
+```
+
+That person uploads the signature on a Flashpi page, with no user, and accepts an authorization you
+can read later in `getAuthorization()`. The link works 7 days and for one signature of that
+issuer's RUC, in the mode of your key, and creating another one revokes it. Flashpi does not keep
+the address: `getUrl()` is null in `get()` and `list()`, and also when the response was lost and
+the SDK retried. In that case, create another link. `certificateUploadLinks().get(issuerId,
+linkId)` tells you its status, and `revoke(issuerId, linkId)` revokes it. When the signature is
+accepted you receive `certificate.verified` or `certificate.pending`.
+
+Flashpi tells you before a **signature expires**: the `certificate.expiring` event comes 30 and 7
+days before, and `certificate.expired` when it expires. `getData().getValidUntil()` is the date.
+There is no notice when the issuer already has another signature that lasts longer.
 
 An accepted certificate lists in `getWarnings()` what to fix that does not stop it signing: a test
 certificate that is not for the issuer's RUC is accepted with `ruc_mismatch` and signs test

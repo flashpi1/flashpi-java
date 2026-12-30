@@ -12,8 +12,10 @@ import ec.com.flashpi.exceptions.WebhookVerificationException.Reason;
 import ec.com.flashpi.models.CertificateEvent;
 import ec.com.flashpi.models.CertificateEventType;
 import ec.com.flashpi.models.CertificateStatus;
+import ec.com.flashpi.models.CreateWebhookEndpoint;
 import ec.com.flashpi.models.DocumentEvent;
 import ec.com.flashpi.models.DocumentEventType;
+import ec.com.flashpi.models.EnabledEventType;
 import ec.com.flashpi.models.Environment;
 import ec.com.flashpi.models.EventThin;
 import ec.com.flashpi.models.EventType;
@@ -26,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HashMap;
@@ -140,6 +143,52 @@ class WebhooksTest {
             CertificateEvent.class, WEBHOOKS.unwrap(deleted, headers(deleted), SECRET));
     assertEquals(CertificateEventType.CERTIFICATE_DELETED, certificate.getType());
     assertEquals(CertificateStatus.DELETED, certificate.getData().getStatus());
+  }
+
+  @Test
+  void unwrapsTheEventsOfACertificateThatExpires() throws Exception {
+    Map<String, CertificateEventType> types =
+        Map.of(
+            "certificate.expiring", CertificateEventType.CERTIFICATE_EXPIRING,
+            "certificate.expired", CertificateEventType.CERTIFICATE_EXPIRED);
+    for (Map.Entry<String, CertificateEventType> type : types.entrySet()) {
+      String start =
+          "{\"id\":\"ev_6\",\"type\":\""
+              + type.getKey()
+              + "\",\"environment\":\"live\",\"createdAt\":\"2026-12-30T15:00:00Z\"";
+      String full = start + ",\"data\":{\"id\":\"cert\",\"validUntil\":\"2027-01-06T15:00:00Z\"}}";
+      CertificateEvent event =
+          assertInstanceOf(CertificateEvent.class, WEBHOOKS.unwrap(full, headers(full), SECRET));
+      assertEquals(type.getValue(), event.getType());
+      assertEquals(OffsetDateTime.parse("2027-01-06T15:00:00Z"), event.getData().getValidUntil());
+
+      String thin = start + "}";
+      CertificateEvent withoutData =
+          assertInstanceOf(CertificateEvent.class, WEBHOOKS.unwrap(thin, headers(thin), SECRET));
+      assertEquals(type.getValue(), withoutData.getType());
+      assertNull(withoutData.getData());
+    }
+  }
+
+  @Test
+  void anEndpointCanReceiveTheEventsOfACertificateThatExpires() {
+    FakeHttpClient http = new FakeHttpClient().then(FakeHttpClient.Answer.json(201, "{}"));
+    Support.client(http)
+        .webhookEndpoints()
+        .create(
+            CreateWebhookEndpoint.builder()
+                .url("https://example.com/hook")
+                .enabledEvents(
+                    List.of(
+                        EnabledEventType.CERTIFICATE_EXPIRING,
+                        EnabledEventType.CERTIFICATE_EXPIRED))
+                .build());
+    assertEquals(
+        "{\"url\":\"https://example.com/hook\",\"enabledEvents\":"
+            + "[\"certificate.expiring\",\"certificate.expired\"]}",
+        http.last().bodyText());
+    assertEquals(EventType.CERTIFICATE_EXPIRING, EventType.fromValue("certificate.expiring"));
+    assertEquals(EventType.CERTIFICATE_EXPIRED, EventType.fromValue("certificate.expired"));
   }
 
   @Test
