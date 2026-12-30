@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/flashpi1/flashpi-java/compare/v0.3.1...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* links to ask an issuer's holder for the signature, and the events before it expires ([759cdae](https://github.com/flashpi1/flashpi-java/commit/759cdae3e4d01d26bdab3a2f7ee0ba4b8f1d082e))
+* links to ask an issuer's holder for the signature, and the events before it expires ([39df994](https://github.com/flashpi1/flashpi-java/commit/39df99419500bb54c1d4c75c3dde9c810d026373))
+
 ## [0.3.1](https://github.com/flashpi1/flashpi-java/compare/v0.3.0...v0.3.1) (2026-12-03)
 
 
